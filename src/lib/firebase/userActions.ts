@@ -1,23 +1,6 @@
 import { doc, updateDoc, arrayUnion, arrayRemove, Timestamp } from 'firebase/firestore';
 import { db } from './db';
-
-// Temporary inline types until src/types/user.ts is created in Task 4
-interface WatchedItem {
-  id: number;
-  title: string;
-  poster: string;
-  mediaType: 'movie' | 'tv';
-  watchedAt: Timestamp;
-  note?: string;
-}
-
-interface WatchlistItem {
-  id: number;
-  title: string;
-  poster: string;
-  mediaType: 'movie' | 'tv';
-  addedAt: Timestamp;
-}
+import type { WatchedItem, WatchlistItem } from '@/types/user';
 
 export const addToWatched = async (
   uid: string,
