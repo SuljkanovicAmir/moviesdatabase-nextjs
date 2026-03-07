@@ -42,18 +42,17 @@ export default function SignUp() {
     try {
       await signUp(email, password);
       const user = auth.currentUser;
-      if (user) {
-        await setDoc(doc(db, 'users', user.uid), {
-          name: name.trim(),
-          at: username.toLowerCase().trim(),
-          bio: '',
-          follows: [],
-          followers: [],
-          watched: [],
-          goingToWatch: [],
-          createdAt: serverTimestamp(),
-        });
-      }
+      if (!user) throw new Error('User not found after signup');
+      await setDoc(doc(db, 'users', user.uid), {
+        name: name.trim(),
+        at: username.toLowerCase().trim(),
+        bio: '',
+        follows: [],
+        followers: [],
+        watched: [],
+        goingToWatch: [],
+        createdAt: serverTimestamp(),
+      });
       router.push('/');
     } catch (err: unknown) {
       const code = (err as { code?: string }).code ?? '';

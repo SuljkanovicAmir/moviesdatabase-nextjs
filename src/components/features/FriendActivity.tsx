@@ -33,7 +33,7 @@ export default function FriendActivity({ follows }: Props) {
 
   useEffect(() => {
     if (!follows.length) {
-      setLoading(false);
+      void Promise.resolve().then(() => setLoading(false));
       return;
     }
 

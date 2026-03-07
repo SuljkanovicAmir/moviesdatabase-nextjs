@@ -22,8 +22,20 @@ function computeStats(watched: WatchedItem[]) {
     monthCounts[key] = (monthCounts[key] ?? 0) + 1;
   });
 
+  const MONTH_ORDER = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
   const byMonth = Object.entries(monthCounts)
     .map(([month, count]) => ({ month, count }))
+    .sort((a, b) => {
+      // Keys are like "Jan '25", "Feb '25"
+      const parseMonth = (key: string) => {
+        const [mon, yr] = key.split(' ');
+        const year = parseInt('20' + yr.replace("'", ''));
+        const monthIdx = MONTH_ORDER.indexOf(mon);
+        return year * 12 + monthIdx;
+      };
+      return parseMonth(a.month) - parseMonth(b.month);
+    })
     .slice(-12);
 
   return {

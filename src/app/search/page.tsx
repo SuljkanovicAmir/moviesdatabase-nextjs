@@ -25,11 +25,12 @@ export default function Search() {
   // Search when debounced query changes — fixed stale closure
   useEffect(() => {
     if (!debouncedQuery.trim()) {
-      setResults([]);
+      void Promise.resolve().then(() => setResults([]));
       return;
     }
-    setLoading(true);
-    searchMulti(debouncedQuery)
+    void Promise.resolve()
+      .then(() => setLoading(true))
+      .then(() => searchMulti(debouncedQuery))
       .then(setResults)
       .catch(() => setResults([]))
       .finally(() => setLoading(false));

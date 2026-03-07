@@ -22,7 +22,7 @@ interface Props {
   username: string;
 }
 
-export default function ProfilePage({ profileID, username }: Props) {
+export default function ProfilePage({ profileID }: Props) {
   const { userID, userName, userImage, userAt, userBio, userFollows, userFollowers, userWatched, userToWatch } = useUser();
   const isOwnProfile = userID === profileID;
 

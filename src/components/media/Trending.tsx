@@ -54,9 +54,7 @@ export default function Trending({ items }: Props) {
                 className="trending-poster"
               />
               <div className="slide-description">
-                <button className="see-more-btn">
-                  <Link href={href}>More info</Link>
-                </button>
+                <Link href={href} className="see-more-btn">More info</Link>
               </div>
               <div className="slide-footer"><p>TRENDING</p></div>
             </div>
@@ -71,9 +69,7 @@ export default function Trending({ items }: Props) {
             >
               <div className="slide-description">
                 <p>{title}</p>
-                <button className="see-more-btn">
-                  <Link href={href}>More info</Link>
-                </button>
+                <Link href={href} className="see-more-btn">More info</Link>
               </div>
               <div className="slide-footer"><p>TRENDING</p></div>
             </div>

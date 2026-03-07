@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { getCastDetails, getCastMovies, IMG_MEDIUM } from '@/lib/tmdb/client';
 import MediaCard from '@/components/media/MediaCard';
 
@@ -13,7 +12,6 @@ export default async function CastPage({ params }: { params: Promise<{ id: strin
 
   if (!person) return <p>Person not found.</p>;
 
-  // Sort filmography by popularity/vote, deduplicate
   const films = credits.cast
     .filter((m) => m.poster_path)
     .slice(0, 24);
