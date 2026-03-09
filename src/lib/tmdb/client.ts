@@ -13,7 +13,7 @@ export const IMG = "https://image.tmdb.org/t/p/w1280";
 export const IMG_SMALL = "https://image.tmdb.org/t/p/w185";
 export const IMG_MEDIUM = "https://image.tmdb.org/t/p/w500";
 
-async function tmdb<T>(path: string, revalidate = 43200): Promise<T> {
+async function tmdb<T>(path: string): Promise<T> {
   const res = await fetch(`${BASE}${path}?api_key=${KEY}`, {
     cache: "no-store",
   });

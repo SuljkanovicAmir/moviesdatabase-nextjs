@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
-import "../../../../app/styles/style.css";
+import "./globals.css";
 import { UserProvider } from "@/context/UserContext";
 import Header from "@/components/layout/Header";
 import { ToastContainer, Flip } from "react-toastify";

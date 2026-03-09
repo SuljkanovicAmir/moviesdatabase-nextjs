@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useUser } from '@/context/UserContext';
 import { db } from '@/lib/firebase/db';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth } from '@/lib/firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { toast } from 'react-toastify';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,7 +19,6 @@ const FIREBASE_ERRORS: Record<string, string> = {
 };
 
 export default function SignUp() {
-  const { signUp } = useUser();
   const router = useRouter();
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -40,10 +39,9 @@ export default function SignUp() {
     }
     setLoading(true);
     try {
-      await signUp(email, password);
-      const user = auth.currentUser;
-      if (!user) throw new Error('User not found after signup');
-      await setDoc(doc(db, 'users', user.uid), {
+      const userCred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCred.user, { displayName: name.trim() });
+      await setDoc(doc(db, 'users', userCred.user.uid), {
         name: name.trim(),
         at: username.toLowerCase().trim(),
         bio: '',
