@@ -15,12 +15,6 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
 
   return (
     <div className="detail-page">
-      <Link href="/movies" className="back-btn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19 12H5M12 5l-7 7 7 7"/>
-        </svg>
-        Movies
-      </Link>
       <div className="detail-hero">
         <Image
           priority
@@ -28,9 +22,15 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
           alt={movie.title}
           width={1280}
           height={720}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center' }}
         />
         <div className="detail-hero-gradient" />
+        <Link href="/movies" className="back-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19 12H5M12 5l-7 7 7 7"/>
+          </svg>
+          Movies
+        </Link>
       </div>
 
       <div className="detail-body">
