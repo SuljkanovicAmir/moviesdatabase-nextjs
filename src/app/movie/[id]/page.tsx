@@ -1,5 +1,6 @@
 import Image from 'next/image';
-import { getMovie, getMovieCast, getSimilarMovies, IMG } from '@/lib/tmdb/client';
+import Link from 'next/link';
+import { getMovie, getMovieCast, getSimilarMovies, IMG, IMG_SMALL } from '@/lib/tmdb/client';
 import AddToListButton from '@/components/features/AddToListButton';
 import CastRow from '@/components/media/CastRow';
 import MediaGrid from '@/components/media/MediaGrid';
@@ -13,39 +14,71 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
   ]);
 
   return (
-    <div className="details-container">
-      <div className="details">
-        <div className="backdrop-div">
-          <div className="backdrop" />
-          <AddToListButton mediaId={id} title={movie.title} mediaType="movie" />
+    <div className="detail-page">
+      <Link href="/movies" className="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Movies
+      </Link>
+      <div className="detail-hero">
+        <Image
+          priority
+          src={movie.backdrop_path ? IMG + movie.backdrop_path : '/blank.png'}
+          alt={movie.title}
+          width={1280}
+          height={720}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
+        />
+        <div className="detail-hero-gradient" />
+      </div>
+
+      <div className="detail-body">
+        <div className="detail-poster">
           <Image
-            className="detailed-poster"
-            priority
-            src={movie.backdrop_path ? IMG + movie.backdrop_path : '/blank.png'}
+            src={movie.poster_path ? IMG_SMALL + movie.poster_path : '/blank.png'}
             alt={movie.title}
-            width={1000}
-            height={1000}
+            width={185}
+            height={278}
+            style={{ width: '100%', height: 'auto', display: 'block' }}
           />
         </div>
-        <div className="details-info">
-          <div className="info">
-            <h2>{movie.title}</h2>
-            <div>
-              <p>{movie.runtime} min</p>
-              <span>-</span>
-              <p className="vote-average">
-                {movie.vote_average.toFixed(1)}<span>/10</span>
-              </p>
-              {movie.genres[0] && <><span>-</span><span>{movie.genres[0].name}</span></>}
-              {movie.genres[1] && <><span>-</span><span>{movie.genres[1].name}</span></>}
-            </div>
+
+        <div className="detail-info">
+          <h2>{movie.title}</h2>
+          <div className="detail-meta-row">
+            <span>{movie.runtime} min</span>
+            {movie.release_date && (
+              <>
+                <span className="dot">·</span>
+                <span>{movie.release_date.slice(0, 4)}</span>
+              </>
+            )}
+            <span className="dot">·</span>
+            <span className="vote-badge">{movie.vote_average.toFixed(1)}</span>
+            {movie.genres[0] && (
+              <>
+                <span className="dot">·</span>
+                <span className="genre-tag">{movie.genres[0].name}</span>
+              </>
+            )}
+            {movie.genres[1] && (
+              <span className="genre-tag">{movie.genres[1].name}</span>
+            )}
           </div>
           <p className="overview">{movie.overview}</p>
+          <AddToListButton mediaId={id} title={movie.title} mediaType="movie" />
         </div>
       </div>
+
+      <p className="section-heading">Cast</p>
       <CastRow cast={credits.cast} />
+
       {similar.results.length > 0 && (
-        <MediaGrid title="Similar Movies" items={similar.results} mediaType="movie" />
+        <>
+          <p className="section-heading">Similar Movies</p>
+          <MediaGrid title="" items={similar.results} mediaType="movie" />
+        </>
       )}
     </div>
   );

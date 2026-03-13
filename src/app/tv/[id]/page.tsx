@@ -1,5 +1,6 @@
 import Image from 'next/image';
-import { getShow, getShowCast, getSimilarShows, IMG } from '@/lib/tmdb/client';
+import Link from 'next/link';
+import { getShow, getShowCast, getSimilarShows, IMG, IMG_SMALL } from '@/lib/tmdb/client';
 import AddToListButton from '@/components/features/AddToListButton';
 import CastRow from '@/components/media/CastRow';
 import MediaGrid from '@/components/media/MediaGrid';
@@ -13,39 +14,71 @@ export default async function TVDetail({ params }: { params: Promise<{ id: strin
   ]);
 
   return (
-    <div className="details-container">
-      <div className="details">
-        <div className="backdrop-div">
-          <div className="backdrop" />
-          <AddToListButton mediaId={id} title={show.name} mediaType="tv" />
+    <div className="detail-page">
+      <Link href="/tv" className="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        TV Shows
+      </Link>
+      <div className="detail-hero">
+        <Image
+          priority
+          src={show.backdrop_path ? IMG + show.backdrop_path : '/blank.png'}
+          alt={show.name}
+          width={1280}
+          height={720}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top' }}
+        />
+        <div className="detail-hero-gradient" />
+      </div>
+
+      <div className="detail-body">
+        <div className="detail-poster">
           <Image
-            className="detailed-poster"
-            priority
-            src={show.backdrop_path ? IMG + show.backdrop_path : '/blank.png'}
+            src={show.poster_path ? IMG_SMALL + show.poster_path : '/blank.png'}
             alt={show.name}
-            width={1000}
-            height={1000}
+            width={185}
+            height={278}
+            style={{ width: '100%', height: 'auto', display: 'block' }}
           />
         </div>
-        <div className="details-info">
-          <div className="info">
-            <h2>{show.name}</h2>
-            <div>
-              <p>{show.number_of_seasons} season{show.number_of_seasons !== 1 ? 's' : ''}</p>
-              <span>-</span>
-              <p className="vote-average">
-                {show.vote_average.toFixed(1)}<span>/10</span>
-              </p>
-              {show.genres[0] && <><span>-</span><span>{show.genres[0].name}</span></>}
-              {show.genres[1] && <><span>-</span><span>{show.genres[1].name}</span></>}
-            </div>
+
+        <div className="detail-info">
+          <h2>{show.name}</h2>
+          <div className="detail-meta-row">
+            <span>{show.number_of_seasons} season{show.number_of_seasons !== 1 ? 's' : ''}</span>
+            {show.first_air_date && (
+              <>
+                <span className="dot">·</span>
+                <span>{show.first_air_date.slice(0, 4)}</span>
+              </>
+            )}
+            <span className="dot">·</span>
+            <span className="vote-badge">{show.vote_average.toFixed(1)}</span>
+            {show.genres[0] && (
+              <>
+                <span className="dot">·</span>
+                <span className="genre-tag">{show.genres[0].name}</span>
+              </>
+            )}
+            {show.genres[1] && (
+              <span className="genre-tag">{show.genres[1].name}</span>
+            )}
           </div>
           <p className="overview">{show.overview}</p>
+          <AddToListButton mediaId={id} title={show.name} mediaType="tv" />
         </div>
       </div>
+
+      <p className="section-heading">Cast</p>
       <CastRow cast={credits.cast} />
+
       {similar.results.length > 0 && (
-        <MediaGrid title="Similar Shows" items={similar.results} mediaType="tv" />
+        <>
+          <p className="section-heading">Similar Shows</p>
+          <MediaGrid title="" items={similar.results} mediaType="tv" />
+        </>
       )}
     </div>
   );

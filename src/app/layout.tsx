@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { UserProvider } from "@/context/UserContext";
 import Header from "@/components/layout/Header";
+import BottomNav from "@/components/layout/BottomNav";
 import { ToastContainer, Flip } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const montserrat = Montserrat({ weight: "400", subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "Cineboxd",
@@ -20,11 +21,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={montserrat.className}>
+      <body className={inter.variable}>
         <UserProvider>
           <Header />
           <ToastContainer transition={Flip} />
-          {children}
+          <main>{children}</main>
+          <BottomNav />
         </UserProvider>
       </body>
     </html>

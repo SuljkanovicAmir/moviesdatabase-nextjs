@@ -32,32 +32,44 @@ export default async function Home() {
     <main>
       <Trending items={trending.results} />
       <div className="main-div">
-        <MediaGrid
-          title="Upcoming Movies"
-          items={upcoming.results}
-          mediaType="movie"
-        />
-        <MediaGrid
-          title="Popular Movies"
-          items={popular.results}
-          mediaType="movie"
-        />
-        <MediaGrid
-          title="Trending TV"
-          items={trendingTV.results}
-          mediaType="tv"
-        />
-        <MediaGrid
-          title="Top Rated Movies"
-          items={topMovies.results}
-          mediaType="movie"
-        />
-        <MediaGrid
-          title="Top Rated TV"
-          items={topShows.results}
-          mediaType="tv"
-        />
-        <MediaGrid title="On Air TV" items={onAir.results} mediaType="tv" />
+        {upcoming.results.length > 0 && (
+          <MediaGrid
+            title="Upcoming Movies"
+            items={upcoming.results}
+            mediaType="movie"
+          />
+        )}
+        {popular.results.length > 0 && (
+          <MediaGrid
+            title="Popular Movies"
+            items={popular.results}
+            mediaType="movie"
+          />
+        )}
+        {trendingTV.results.length > 0 && (
+          <MediaGrid
+            title="Trending TV"
+            items={trendingTV.results}
+            mediaType="tv"
+          />
+        )}
+        {topMovies.results.length > 0 && (
+          <MediaGrid
+            title="Top Rated Movies"
+            items={topMovies.results}
+            mediaType="movie"
+          />
+        )}
+        {topShows.results.length > 0 && (
+          <MediaGrid
+            title="Top Rated TV"
+            items={topShows.results}
+            mediaType="tv"
+          />
+        )}
+        {onAir.results.length > 0 && (
+          <MediaGrid title="On Air TV" items={onAir.results} mediaType="tv" />
+        )}
       </div>
     </main>
   );
