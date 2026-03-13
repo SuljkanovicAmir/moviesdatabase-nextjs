@@ -28,8 +28,10 @@ export default async function Home() {
       getTrendingShows().catch(() => emptyShows),
     ]);
 
+  const onAirFiltered = onAir.results.filter((s) => s.poster_path);
+
   return (
-    <main>
+    <>
       <Trending items={trending.results} />
       <div className="main-div">
         {upcoming.results.length > 0 && (
@@ -67,10 +69,10 @@ export default async function Home() {
             mediaType="tv"
           />
         )}
-        {onAir.results.length > 0 && (
-          <MediaGrid title="On Air TV" items={onAir.results} mediaType="tv" />
+        {onAirFiltered.length > 0 && (
+          <MediaGrid title="On Air TV" items={onAirFiltered} mediaType="tv" />
         )}
       </div>
-    </main>
+    </>
   );
 }

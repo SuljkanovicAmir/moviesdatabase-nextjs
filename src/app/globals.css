@@ -1,5 +1,5 @@
 :root {
-  --bg-base:        #0d0d0d;
+  --bg-base:        #000000;
   --bg-surface:     #141414;
   --bg-elevated:    #1c1c1e;
   --text-primary:   #ffffff;
@@ -208,7 +208,7 @@ header > nav > ul > li > a:hover { color: #fff; }
   height: 75vh;
   min-height: 480px;
   overflow: hidden;
-  background: #0a0a0f;
+  background: var(--bg-base);
 }
 
 .hero-slide {
@@ -899,7 +899,7 @@ header > nav > ul > li > a:hover { color: #fff; }
 .search-input:focus { border-color: rgba(255,255,255,0.4); }
 
 /* Detail pages */
-.detail-page { background: #0a0a0f; min-height: 100vh; }
+.detail-page { background: var(--bg-base); min-height: 100vh; }
 
 .back-btn {
   display: inline-flex;
@@ -907,7 +907,7 @@ header > nav > ul > li > a:hover { color: #fff; }
   gap: 6px;
   font-size: 0.82em;
   color: rgba(255, 255, 255, 0.6);
-  padding: 16px 0 0 32px;
+  padding: 80px 0 0 32px;
   transition: color 0.15s;
   cursor: pointer;
 }
