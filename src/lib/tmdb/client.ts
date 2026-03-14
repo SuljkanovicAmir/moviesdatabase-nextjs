@@ -6,6 +6,7 @@ import type {
   TMDBSearchResult,
   TMDBWatchProviders,
   TMDBSeason,
+  TMDBCollection,
 } from "@/types/tmdb";
 
 const BASE = "https://api.themoviedb.org/3";
@@ -16,7 +17,8 @@ export const IMG_SMALL = "https://image.tmdb.org/t/p/w342";
 export const IMG_MEDIUM = "https://image.tmdb.org/t/p/w500";
 
 async function tmdb<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}?api_key=${KEY}`, {
+  const sep = path.includes('?') ? '&' : '?';
+  const res = await fetch(`${BASE}${path}${sep}api_key=${KEY}`, {
     cache: "no-store",
   });
   if (!res.ok) throw new Error(`TMDB ${res.status}: ${path}`);
@@ -81,6 +83,14 @@ export const getWatchProviders = (
 export const getSeasonDetails = (showId: string, seasonNumber: number) =>
   tmdb<TMDBSeason>(`/tv/${showId}/season/${seasonNumber}`);
 
+export const getCollection = (id: number) =>
+  tmdb<TMDBCollection>(`/collection/${id}`);
+
+export const getVideos = (mediaType: 'movie' | 'tv', id: string) =>
+  tmdb<{ results: { key: string; site: string; type: string; official: boolean }[] }>(
+    `/${mediaType}/${id}/videos`
+  );
+
 export const searchMulti = async (
   query: string,
 ): Promise<TMDBSearchResult[]> => {
@@ -94,4 +104,61 @@ export const searchMulti = async (
   return (data.results as TMDBSearchResult[]).filter(
     (r) => r.media_type !== "person",
   );
+};
+
+// --- New functions ---
+
+export const getNowPlayingMovies = () =>
+  tmdb<{ results: TMDBMovie[] }>('/movie/now_playing');
+
+export const getAiringTodayShows = () =>
+  tmdb<{ results: TMDBShow[] }>('/tv/airing_today');
+
+export const getMovieGenres = () =>
+  tmdb<{ genres: { id: number; name: string }[] }>('/genre/movie/list');
+
+export const getTVGenres = () =>
+  tmdb<{ genres: { id: number; name: string }[] }>('/genre/tv/list');
+
+export interface DiscoverParams {
+  genreIds?: number[];
+  decade?: string;
+  minRating?: number;
+  sortBy?: string;
+  page?: number;
+}
+
+function buildDiscoverParams(params: DiscoverParams): string {
+  const p = new URLSearchParams();
+  if (params.genreIds?.length) p.set('with_genres', params.genreIds.join(','));
+  if (params.minRating) p.set('vote_average.gte', String(params.minRating));
+  p.set('sort_by', params.sortBy ?? 'popularity.desc');
+  p.set('page', String(params.page ?? 1));
+  if (params.decade) {
+    const decadeMap: Record<string, [string, string]> = {
+      '2020s': ['2020-01-01', '2029-12-31'],
+      '2010s': ['2010-01-01', '2019-12-31'],
+      '2000s': ['2000-01-01', '2009-12-31'],
+      '90s':   ['1990-01-01', '1999-12-31'],
+      '80s':   ['1980-01-01', '1989-12-31'],
+      'classic': ['1900-01-01', '1979-12-31'],
+    };
+    const [gte, lte] = decadeMap[params.decade] ?? ['', ''];
+    if (gte) p.set('primary_release_date.gte', gte);
+    if (lte) p.set('primary_release_date.lte', lte);
+  }
+  return p.toString();
+}
+
+export const discoverMovies = (params: DiscoverParams) =>
+  tmdb<{ results: TMDBMovie[]; total_pages: number }>(
+    `/discover/movie?${buildDiscoverParams(params)}`
+  );
+
+export const discoverShows = (params: DiscoverParams) => {
+  const raw = buildDiscoverParams(params);
+  const fixed = raw
+    .replace('primary_release_date.gte', 'first_air_date.gte')
+    .replace('primary_release_date.lte', 'first_air_date.lte');
+  return tmdb<{ results: TMDBShow[]; total_pages: number }>(`/discover/tv?${fixed}`);
 };

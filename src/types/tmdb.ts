@@ -1,3 +1,9 @@
+export interface TMDBCollection {
+  id: number;
+  name: string;
+  parts: TMDBMovie[];
+}
+
 export interface TMDBMovie {
   id: number;
   title: string;
@@ -9,6 +15,7 @@ export interface TMDBMovie {
   runtime: number;
   genres: { id: number; name: string }[];
   media_type?: 'movie';
+  belongs_to_collection?: { id: number; name: string } | null;
 }
 
 export interface TMDBShow {
@@ -40,12 +47,19 @@ export interface TMDBPerson {
   known_for_department: string;
 }
 
+export interface TMDBGenre {
+  id: number;
+  name: string;
+}
+
 export interface TMDBSearchResult {
   id: number;
   title?: string;
   name?: string;
   poster_path: string | null;
   media_type: 'movie' | 'tv' | 'person';
+  release_date?: string;
+  first_air_date?: string;
 }
 
 export type TMDBMedia = TMDBMovie | TMDBShow;
