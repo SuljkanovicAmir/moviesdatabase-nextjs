@@ -22,6 +22,7 @@ export interface TMDBShow {
   number_of_seasons: number;
   genres: { id: number; name: string }[];
   media_type?: 'tv';
+  seasons?: { season_number: number; name: string; episode_count: number }[];
 }
 
 export interface TMDBCastMember {
@@ -50,3 +51,36 @@ export interface TMDBSearchResult {
 export type TMDBMedia = TMDBMovie | TMDBShow;
 
 export type MediaType = 'movie' | 'tv';
+
+export interface TMDBProvider {
+  provider_id: number;
+  provider_name: string;
+  logo_path: string;
+}
+
+export interface TMDBWatchProviders {
+  link: string;
+  flatrate?: TMDBProvider[];
+  rent?: TMDBProvider[];
+  buy?: TMDBProvider[];
+}
+
+export interface TMDBEpisode {
+  id: number;
+  episode_number: number;
+  name: string;
+  overview: string;
+  air_date: string;
+  still_path: string | null;
+  runtime: number | null;
+}
+
+export interface TMDBSeason {
+  id: number;
+  season_number: number;
+  name: string;
+  episode_count: number;
+  air_date: string;
+  poster_path: string | null;
+  episodes: TMDBEpisode[];
+}

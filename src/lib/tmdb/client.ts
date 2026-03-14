@@ -4,13 +4,15 @@ import type {
   TMDBCastMember,
   TMDBPerson,
   TMDBSearchResult,
+  TMDBWatchProviders,
+  TMDBSeason,
 } from "@/types/tmdb";
 
 const BASE = "https://api.themoviedb.org/3";
 const KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 
 export const IMG = "https://image.tmdb.org/t/p/w1280";
-export const IMG_SMALL = "https://image.tmdb.org/t/p/w185";
+export const IMG_SMALL = "https://image.tmdb.org/t/p/w342";
 export const IMG_MEDIUM = "https://image.tmdb.org/t/p/w500";
 
 async function tmdb<T>(path: string): Promise<T> {
@@ -67,6 +69,17 @@ export const getCastMovies = (id: string) =>
   tmdb<{ cast: (TMDBMovie & { character: string })[] }>(
     `/person/${id}/movie_credits`,
   );
+
+export const getWatchProviders = (
+  mediaType: 'movie' | 'tv',
+  id: string,
+): Promise<{ results: Record<string, TMDBWatchProviders> }> =>
+  tmdb<{ results: Record<string, TMDBWatchProviders> }>(
+    `/${mediaType}/${id}/watch/providers`
+  );
+
+export const getSeasonDetails = (showId: string, seasonNumber: number) =>
+  tmdb<TMDBSeason>(`/tv/${showId}/season/${seasonNumber}`);
 
 export const searchMulti = async (
   query: string,
