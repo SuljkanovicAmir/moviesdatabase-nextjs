@@ -2338,3 +2338,20 @@ header > nav > ul > li > a:hover { color: #fff; }
     display: flex;
   }
 }
+
+/* ─── Skeleton card variants ────────────────────────────────── */
+
+/* Matches .poster dimensions — for use in horizontal scroll rows */
+.skeleton-card {
+  flex-shrink: 0;
+  width: 185px;
+  height: 278px;
+  border-radius: 8px;
+}
+
+/* Fills grid cell — for use in .media-filtered-grid */
+.skeleton-card-grid {
+  width: 100%;
+  aspect-ratio: 185 / 278;
+  border-radius: 8px;
+}

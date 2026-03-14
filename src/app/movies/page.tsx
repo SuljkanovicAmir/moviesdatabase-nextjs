@@ -15,7 +15,36 @@ import type { TMDBMovie } from '@/types/tmdb';
 
 interface Genre { id: number; name: string; }
 
+const SKELETON_TITLES = ['Now Playing', 'Popular', 'Top Rated', 'Upcoming'];
+const SKELETON_COUNT = 8;
+
+function SkeletonRow({ title }: { title: string }) {
+  return (
+    <div className="movie-list-div">
+      <p className="section-title">{title}</p>
+      <div className="movie-list-wrapper">
+        <div className="movie-list">
+          {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+            <div key={i} className="skeleton skeleton-card" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SkeletonGrid() {
+  return (
+    <div className="media-filtered-grid">
+      {Array.from({ length: 12 }).map((_, i) => (
+        <div key={i} className="skeleton skeleton-card-grid" />
+      ))}
+    </div>
+  );
+}
+
 export default function MoviesPage() {
+  const [pageLoading, setPageLoading] = useState(true);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [selectedGenre, setSelectedGenre] = useState<Genre | null>(null);
   const [popular, setPopular] = useState<TMDBMovie[]>([]);
@@ -27,18 +56,18 @@ export default function MoviesPage() {
 
   useEffect(() => {
     void Promise.all([
-      getMovieGenres(),
-      getPopularMovies(),
-      getTopRatedMovies(),
-      getUpcomingMovies(),
-      getNowPlayingMovies(),
+      getMovieGenres().catch(() => ({ genres: [] as Genre[] })),
+      getPopularMovies().catch(() => ({ results: [] as TMDBMovie[] })),
+      getTopRatedMovies().catch(() => ({ results: [] as TMDBMovie[] })),
+      getUpcomingMovies().catch(() => ({ results: [] as TMDBMovie[] })),
+      getNowPlayingMovies().catch(() => ({ results: [] as TMDBMovie[] })),
     ]).then(([g, pop, top, up, now]) => {
       setGenres(g.genres);
       setPopular(pop.results);
       setTopRated(top.results);
       setUpcoming(up.results);
       setNowPlaying(now.results);
-    }).catch(() => {});
+    }).finally(() => setPageLoading(false));
   }, []);
 
   useEffect(() => {
@@ -76,9 +105,7 @@ export default function MoviesPage() {
       {selectedGenre ? (
         <div className="filtered-section">
           <p className="section-title">{selectedGenre.name} Movies</p>
-          {filterLoading ? (
-            <p className="filter-loading">Loading...</p>
-          ) : (
+          {filterLoading ? <SkeletonGrid /> : (
             <div className="media-filtered-grid">
               {filtered.map((item) => (
                 <MediaCard
@@ -92,6 +119,10 @@ export default function MoviesPage() {
             </div>
           )}
         </div>
+      ) : pageLoading ? (
+        <>
+          {SKELETON_TITLES.map((t) => <SkeletonRow key={t} title={t} />)}
+        </>
       ) : (
         <>
           <MediaGrid title="Now Playing" items={nowPlaying} mediaType="movie" />
