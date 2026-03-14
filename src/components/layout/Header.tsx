@@ -41,29 +41,21 @@ export default function Header() {
     <header className={isHeaderVisible ? 'header-visible' : 'header-hidden'}>
       <nav>
         <ul>
-          <li>
-            <Link href="/">
-              <Image
-                className="logo-img"
-                priority
-                src="/logo.png"
-                alt="Cineboxd logo"
-                width={500}
-                height={500}
-              />
-            </Link>
+          <li className="nav-brand">
+            <Link href="/"><span>Cine</span>boxd</Link>
           </li>
-          <li className="nav-movies">
+          <li className="nav-link">
             <Link href="/movies">Movies</Link>
           </li>
-          <li>
+          <li className="nav-link">
             <Link href="/tv">TV Shows</Link>
           </li>
           {userName && (
-            <li>
+            <li className="nav-link">
               <Link href="/feed">Feed</Link>
             </li>
           )}
+          <li className="nav-spacer" />
           <li>
             <Link href="/search" className="search">
               <Image
@@ -71,23 +63,29 @@ export default function Header() {
                 priority
                 src="/search.svg"
                 alt="Search"
-                width={500}
-                height={500}
+                width={22}
+                height={22}
               />
             </Link>
           </li>
           {userName ? (
             <li className="profile-icon-div">
               <div
-                onClick={() => setIsDropdownOpen((prev) => !prev)}
+                onClick={() => {
+                  if (window.innerWidth <= 768) {
+                    router.push(`/${userAt}`);
+                  } else {
+                    setIsDropdownOpen((prev) => !prev);
+                  }
+                }}
                 className="profile-nav-image"
               >
                 <Image
                   src={userImage}
                   alt="Profile"
                   priority
-                  width={100}
-                  height={100}
+                  width={36}
+                  height={36}
                 />
               </div>
               <div className={isDropdownOpen ? 'profile-dropdown' : 'profile-dropdown hidden'}>
