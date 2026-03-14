@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/context/UserContext';
+import { searchMulti, IMG_SMALL } from '@/lib/tmdb/client';
+import { useDebounce } from '@/hooks/useDebounce';
 import Loading from '@/components/shared/Loading';
+import type { TMDBSearchResult } from '@/types/tmdb';
 
 export default function Header() {
   const router = useRouter();
@@ -13,6 +16,15 @@ export default function Header() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [prevScrollPos, setPrevScrollPos] = useState(0);
+
+  // Search state
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<TMDBSearchResult[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const searchRef = useRef<HTMLLIElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const debouncedSearch = useDebounce(searchQuery, 300);
 
   const handleScroll = useCallback(() => {
     const currentScrollPos = window.scrollY;
@@ -24,6 +36,49 @@ export default function Header() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
+
+  // Focus input when search opens; clear when closes
+  useEffect(() => {
+    if (searchOpen) {
+      inputRef.current?.focus();
+    } else {
+      void Promise.resolve().then(() => { setSearchQuery(''); setSearchResults([]); });
+    }
+  }, [searchOpen]);
+
+  // Fetch results on debounced query
+  useEffect(() => {
+    if (!debouncedSearch.trim()) {
+      void Promise.resolve().then(() => setSearchResults([]));
+      return;
+    }
+    void Promise.resolve()
+      .then(() => setSearchLoading(true))
+      .then(() => searchMulti(debouncedSearch))
+      .then((r) => setSearchResults(r.slice(0, 8)))
+      .catch(() => setSearchResults([]))
+      .finally(() => setSearchLoading(false));
+  }, [debouncedSearch]);
+
+  // Close on click outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    if (searchOpen) document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [searchOpen]);
+
+  // Close on Escape
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
 
   const handleSignOut = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -50,23 +105,77 @@ export default function Header() {
           <li className="nav-link">
             <Link href="/tv">TV Shows</Link>
           </li>
+          <li className="nav-link">
+            <Link href="/discover">Discover</Link>
+          </li>
           {userName && (
             <li className="nav-link">
               <Link href="/feed">Feed</Link>
             </li>
           )}
           <li className="nav-spacer" />
-          <li>
-            <Link href="/search" className="search">
-              <Image
-                className="search-img"
-                priority
-                src="/search.svg"
-                alt="Search"
-                width={22}
-                height={22}
-              />
-            </Link>
+          <li className="header-search-wrap" ref={searchRef}>
+            {searchOpen ? (
+              <div className="header-search-active">
+                <input
+                  ref={inputRef}
+                  className="header-search-input"
+                  type="text"
+                  placeholder="Search movies & TV..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && searchQuery.trim()) {
+                      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+                      setSearchOpen(false);
+                    }
+                  }}
+                />
+                <button className="header-search-close" onClick={() => setSearchOpen(false)} aria-label="Close search">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+                </button>
+                {(searchResults.length > 0 || searchLoading) && (
+                  <div className="header-search-dropdown">
+                    {searchLoading && <div className="header-search-loading">Searching...</div>}
+                    {searchResults.map((item) => {
+                      const isMovie = item.media_type === 'movie' || !!item.title;
+                      const href = `/${isMovie ? 'movie' : 'tv'}/${item.id}`;
+                      const title = item.title ?? item.name ?? '';
+                      const year = (item.release_date ?? item.first_air_date ?? '').slice(0, 4);
+                      return (
+                        <Link
+                          key={item.id}
+                          href={href}
+                          className="header-search-result"
+                          onClick={() => setSearchOpen(false)}
+                        >
+                          <Image
+                            src={item.poster_path ? IMG_SMALL + item.poster_path : '/blank.png'}
+                            alt={title}
+                            width={32}
+                            height={48}
+                            className="header-search-result-poster"
+                          />
+                          <div className="header-search-result-info">
+                            <span className="header-search-result-title">{title}</span>
+                            <span className="header-search-result-meta">
+                              {year && <span>{year}</span>}
+                              <span className="header-search-result-type">{isMovie ? 'Movie' : 'TV'}</span>
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button className="search header-search-btn" onClick={() => setSearchOpen(true)} aria-label="Open search">
+                <Image className="search-img" priority src="/search.svg" alt="Search" width={22} height={22} />
+              </button>
+            )}
           </li>
           {userName ? (
             <li className="profile-icon-div">

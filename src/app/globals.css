@@ -1902,3 +1902,439 @@ header > nav > ul > li > a:hover { color: #fff; }
   text-transform: uppercase;
   color: var(--accent);
 }
+
+/* ─── Inline Header Search ─────────────────────────────────── */
+
+.header-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.header-search-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  color: var(--text-primary);
+}
+
+.header-search-active {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-search-input {
+  background: var(--bg-elevated);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  padding: 6px 12px;
+  width: 260px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.header-search-input:focus {
+  border-color: var(--accent);
+}
+
+.header-search-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.header-search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 340px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 200;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+
+.header-search-loading {
+  padding: 12px 16px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.header-search-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  transition: background 0.15s;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-search-result:last-child {
+  border-bottom: none;
+}
+
+.header-search-result:hover {
+  background: var(--glass-bg);
+}
+
+.header-search-result-poster {
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.header-search-result-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.header-search-result-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-search-result-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.header-search-result-type {
+  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+@media (max-width: 768px) {
+  .header-search-active {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--bg-base);
+    padding: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .header-search-input {
+    width: 100%;
+    font-size: 1rem;
+    padding: 10px 14px;
+  }
+
+  .header-search-dropdown {
+    position: static;
+    width: 100%;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    border-radius: 8px;
+  }
+
+  .header-search-close {
+    align-self: flex-end;
+  }
+}
+
+/* ─── Genre Chips ───────────────────────────────────────────── */
+
+.genre-chips-wrap {
+  padding: 0 16px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.genre-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.genre-chips::-webkit-scrollbar { display: none; }
+
+.genre-chip {
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.genre-chip:hover {
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+}
+
+.genre-chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* ─── Filtered Grid ─────────────────────────────────────────── */
+
+.filtered-section {
+  padding: 0 16px;
+}
+
+.filter-loading {
+  color: var(--text-secondary);
+  padding: 24px 0;
+}
+
+.media-filtered-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.media-filtered-grid .movie-div {
+  width: 100%;
+}
+
+.media-filtered-grid .movie-div .poster {
+  width: 100%;
+  height: auto;
+}
+
+/* ─── Discover Page ─────────────────────────────────────────── */
+
+.discover-page {
+  padding: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.discover-filter-toggle {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  padding: 8px 14px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.discover-filter-badge {
+  background: var(--accent);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.discover-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.discover-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  position: sticky;
+  top: 80px;
+}
+
+.discover-filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.discover-filter-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-tertiary);
+}
+
+.discover-type-toggle {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.discover-type-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 6px 0;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.discover-type-btn.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.discover-genre-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.discover-decade-btns,
+.discover-rating-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.discover-decade-btn {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.discover-decade-btn:hover {
+  border-color: var(--glass-border);
+  color: var(--text-primary);
+}
+
+.discover-decade-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.discover-sort-select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.discover-results {
+  flex: 1;
+  min-width: 0;
+}
+
+.discover-results-count {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.discover-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.discover-grid .movie-div {
+  width: 100%;
+}
+
+.discover-grid .movie-div .poster {
+  width: 100%;
+  height: auto;
+}
+
+.discover-load-more {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.discover-load-more:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.discover-load-more:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .discover-filter-toggle {
+    display: flex;
+  }
+
+  .discover-layout {
+    flex-direction: column;
+  }
+
+  .discover-sidebar {
+    width: 100%;
+    position: static;
+    display: none;
+  }
+
+  .discover-sidebar.open {
+    display: flex;
+  }
+}
