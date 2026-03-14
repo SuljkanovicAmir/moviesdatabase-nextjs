@@ -7,6 +7,7 @@
   --text-tertiary:  #48484a;
   --accent:         #e5191e;
   --border:         rgba(255, 255, 255, 0.08);
+  --skeleton-sheen: rgba(255, 255, 255, 0.04);
   --font-mono: ui-monospace, Menlo, Monaco, 'Cascadia Mono', 'Segoe UI Mono',
     'Roboto Mono', 'Oxygen Mono', 'Ubuntu Monospace', 'Source Code Pro',
     'Fira Mono', 'Droid Sans Mono', 'Courier New', monospace;
@@ -1790,7 +1791,7 @@ header > nav > ul > li > a:hover { color: #fff; }
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.04) 50%,
+    var(--skeleton-sheen) 50%,
     transparent 100%
   );
   animation: skeleton-sweep 1.5s infinite;
