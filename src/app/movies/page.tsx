@@ -11,12 +11,13 @@ export default async function MoviesPage() {
   ]);
 
   return (
-    <main>
-      <div className="main-div">
-        <MediaGrid title="Popular Movies" items={popular.results} mediaType="movie" />
-        <MediaGrid title="Top Rated Movies" items={topRated.results} mediaType="movie" />
-        <MediaGrid title="Upcoming Movies" items={upcoming.results} mediaType="movie" />
+    <div className="listing-page">
+      <div className="listing-page-header">
+        <h1>Movies</h1>
       </div>
-    </main>
+      <MediaGrid title="Popular" items={popular.results} mediaType="movie" />
+      <MediaGrid title="Top Rated" items={topRated.results} mediaType="movie" />
+      <MediaGrid title="Upcoming" items={upcoming.results} mediaType="movie" />
+    </div>
   );
 }
