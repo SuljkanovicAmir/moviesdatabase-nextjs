@@ -8,6 +8,7 @@
 - NEVER proactively create documentation files (*.md) or README files unless explicitly requested
 - NEVER save working files, text/mds, or tests to the root folder
 - Never continuously check status after spawning a swarm — wait for results
+- Never add Co-Authored-By credits in commit messages — clear descriptive messages only
 - ALWAYS read a file before editing it
 - NEVER commit secrets, credentials, or .env files
 
@@ -41,18 +42,16 @@
 ## Build & Test
 
 ```bash
-# Build
-npm run build
+# Lint + typecheck (fast — run after every task)
+npm run check
 
-# Test
-npm test
-
-# Lint
-npm run lint
+# Lint + typecheck + build (thorough — run before committing)
+npm run check:full
 ```
 
-- ALWAYS run tests after making code changes
-- ALWAYS verify build succeeds before committing
+- ALWAYS run `npm run check` after making code changes — NEVER run eslint or tsc individually
+- Run `npm run check:full` before committing to verify build succeeds
+- Do NOT run `npm run build`, `npm run lint`, or `tsc` directly — always use the scripts above
 
 ## Security Rules
 
@@ -181,6 +180,66 @@ npx @claude-flow/cli@latest doctor --fix
 - Claude Code's Task tool handles ALL execution: agents, file ops, code generation, git
 - CLI tools handle coordination via Bash: swarm init, memory, hooks, routing
 - NEVER use CLI tools as a substitute for Task tool agents
+
+## Session Start Protocol (MANDATORY at the start of EVERY new session)
+
+At the start of each session, query stored project patterns before reading files:
+
+```bash
+# Pull accumulated project patterns — use these before searching code
+npx @claude-flow/cli@latest memory search --query "cineboxd project patterns" --namespace cineboxd-patterns --limit 20 2>/dev/null || true
+```
+
+Use the returned patterns to answer questions or orient yourself. Only fall back to reading files if the memory doesn't cover what you need.
+
+## Pre-Task Protocol (MANDATORY before EVERY task)
+
+Before starting any coding task, ALWAYS run the following to begin SONA trajectory recording:
+
+```bash
+# Start SONA trajectory — feeds the intelligence learning system
+npx @claude-flow/cli@latest hooks pre-task --session-id "$SESSION_ID" --task "<brief task description>" 2>/dev/null || true
+```
+
+## Post-Task Protocol (MANDATORY after EVERY task)
+
+After completing any coding task, ALWAYS run the following in a single Bash call:
+
+```bash
+# 1. Verify code quality
+npm run check
+
+# 2. End SONA trajectory — records the full pre→post arc for learning
+npx @claude-flow/cli@latest hooks post-task --session-id "$SESSION_ID" 2>/dev/null || true
+
+# 3. Store key patterns from this task
+npx @claude-flow/cli@latest memory store \
+  --key "pattern-$(date +%s)" \
+  --value "<brief description of what was done and key pattern used>" \
+  --namespace "cineboxd-patterns" 2>/dev/null || true
+
+# 4. Run neural optimization
+npx @claude-flow/cli@latest neural optimize --background 2>/dev/null || true
+```
+
+Rules:
+- `|| true` ensures ruFlo CLI failures never block the task
+- ALWAYS run `hooks pre-task` at the start and `hooks post-task` at the end — this is how SONA learns — NO EXCEPTIONS, even for small tasks
+- Store patterns that are non-obvious or project-specific (NOT things derivable from code)
+- Namespace all project patterns under `cineboxd-patterns`
+- Run `npm run check` FIRST — fix any errors before storing patterns
+- If pre-task was skipped at session start, run post-task hooks retroactively at end of task — never skip entirely
+
+## Computation & Quality Rules
+
+- Maximize parallelism: run all independent operations concurrently in a single message
+- Use background agents (`run_in_background: true`) for independent tasks whenever possible
+- Batch all file reads, edits, and Bash commands that don't depend on each other
+- Minimize token usage: be concise in prompts, responses, and agent instructions — no padding, no repetition, no redundant explanations
+- Prefer short targeted reads (with offset/limit) over reading entire large files when only a section is needed
+- Quality must never be sacrificed for token savings — no cutoffs, no partial implementations, no "good enough"
+- Every feature must be fully implemented end-to-end: types → functions → components → wiring → check → commit
+- Never leave a task half-done; if blocked, report the blocker instead of shipping incomplete work
 
 ## Support
 
