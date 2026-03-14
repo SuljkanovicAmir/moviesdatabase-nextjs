@@ -1,31 +1,65 @@
-import { doc, updateDoc, arrayUnion, arrayRemove, Timestamp } from 'firebase/firestore';
+import {
+  doc,
+  collection,
+  addDoc,
+  deleteDoc,
+  query,
+  where,
+  getDocs,
+  updateDoc,
+  arrayUnion,
+  arrayRemove,
+  Timestamp,
+} from 'firebase/firestore';
 import { db } from './db';
-import type { WatchedItem, WatchlistItem } from '@/types/user';
 
 export const addToWatched = async (
   uid: string,
-  item: Omit<WatchedItem, 'watchedAt'> & { note?: string }
+  item: { id: number; title: string; poster?: string; mediaType?: 'movie' | 'tv'; note?: string; rating?: number }
 ) => {
-  await updateDoc(doc(db, 'users', uid), {
-    watched: arrayUnion({ ...item, watchedAt: Timestamp.now() }),
+  await addDoc(collection(db, 'watched'), {
+    userID: uid,
+    movieID: String(item.id),
+    id: item.id,
+    title: item.title,
+    poster: item.poster ?? '',
+    mediaType: item.mediaType ?? 'movie',
+    timeStamp: Timestamp.now(),
+    watchedAt: Timestamp.now(),
+    review: item.note ?? '',
+    note: item.note ?? '',
+    rating: item.rating ?? 0,
   });
 };
 
 export const addToWatchlist = async (
   uid: string,
-  item: Omit<WatchlistItem, 'addedAt'>
+  item: { id: number; title: string; poster?: string; mediaType?: 'movie' | 'tv' }
 ) => {
-  await updateDoc(doc(db, 'users', uid), {
-    goingToWatch: arrayUnion({ ...item, addedAt: Timestamp.now() }),
+  await addDoc(collection(db, 'watchlist'), {
+    userID: uid,
+    movieID: String(item.id),
+    id: item.id,
+    title: item.title,
+    poster: item.poster ?? '',
+    mediaType: item.mediaType ?? 'movie',
+    timeStamp: Timestamp.now(),
+    addedAt: Timestamp.now(),
   });
 };
 
-export const removeFromWatched = async (uid: string, item: WatchedItem) => {
-  await updateDoc(doc(db, 'users', uid), { watched: arrayRemove(item) });
+export const removeFromWatched = async (uid: string, movieId: number) => {
+  const snap = await getDocs(
+    query(collection(db, 'watched'), where('userID', '==', uid), where('movieID', '==', String(movieId)))
+  );
+  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
 };
 
-export const removeFromWatchlist = async (uid: string, item: WatchlistItem) => {
-  await updateDoc(doc(db, 'users', uid), { goingToWatch: arrayRemove(item) });
+export const removeFromWatchlist = async (uid: string, movieId: number) => {
+  const snap = await getDocs(
+    query(collection(db, 'watchlist'), where('userID', '==', uid), where('movieID', '==', String(movieId)))
+  );
+  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
 };
 
 export const followUser = async (uid: string, targetUid: string) => {
@@ -40,4 +74,50 @@ export const unfollowUser = async (uid: string, targetUid: string) => {
     updateDoc(doc(db, 'users', uid), { follows: arrayRemove(targetUid) }),
     updateDoc(doc(db, 'users', targetUid), { followers: arrayRemove(uid) }),
   ]);
+};
+
+// ── TV Episode Progress ──────────────────────────────────────────────────────
+
+export interface WatchedEpisodeKey {
+  userID: string;
+  showID: string;
+  seasonNumber: number;
+  episodeNumber: number;
+}
+
+export const markEpisodeWatched = async (key: WatchedEpisodeKey) => {
+  await addDoc(collection(db, 'tv_progress'), {
+    ...key,
+    watchedAt: Timestamp.now(),
+  });
+};
+
+export const unmarkEpisodeWatched = async (key: WatchedEpisodeKey) => {
+  const snap = await getDocs(
+    query(
+      collection(db, 'tv_progress'),
+      where('userID', '==', key.userID),
+      where('showID', '==', key.showID),
+      where('seasonNumber', '==', key.seasonNumber),
+      where('episodeNumber', '==', key.episodeNumber)
+    )
+  );
+  await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+};
+
+export const getWatchedEpisodesForShow = async (
+  userID: string,
+  showID: string
+): Promise<{ seasonNumber: number; episodeNumber: number }[]> => {
+  const snap = await getDocs(
+    query(
+      collection(db, 'tv_progress'),
+      where('userID', '==', userID),
+      where('showID', '==', showID)
+    )
+  );
+  return snap.docs.map((d) => ({
+    seasonNumber: d.data().seasonNumber as number,
+    episodeNumber: d.data().episodeNumber as number,
+  }));
 };
