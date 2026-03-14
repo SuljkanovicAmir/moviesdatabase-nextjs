@@ -1,17 +1,21 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getMovie, getMovieCast, getSimilarMovies, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import { getMovie, getMovieCast, getSimilarMovies, getWatchProviders, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import type { TMDBWatchProviders } from '@/types/tmdb';
 import AddToListButton from '@/components/features/AddToListButton';
+import WatchProviders from '@/components/features/WatchProviders';
 import CastRow from '@/components/media/CastRow';
 import MediaGrid from '@/components/media/MediaGrid';
 
 export default async function MovieDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [movie, credits, similar] = await Promise.all([
+  const [movie, credits, similar, providersData] = await Promise.all([
     getMovie(id),
     getMovieCast(id),
     getSimilarMovies(id).catch(() => ({ results: [] })),
+    getWatchProviders('movie', id).catch(() => ({ results: {} })),
   ]);
+  const providers = ((providersData.results as Record<string, TMDBWatchProviders>)?.US) ?? null;
 
   return (
     <div className="detail-page">
@@ -68,6 +72,7 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
           </div>
           <p className="overview">{movie.overview}</p>
           <AddToListButton mediaId={id} title={movie.title} mediaType="movie" />
+          <WatchProviders providers={providers} />
         </div>
       </div>
 
