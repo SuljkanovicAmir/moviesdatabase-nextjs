@@ -3,17 +3,16 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { collection, onSnapshot, doc } from 'firebase/firestore';
+import { collection, onSnapshot, doc, getDoc } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
 import { db } from '@/lib/firebase/db';
 import { storage } from '@/lib/firebase/storage';
 import { useUser } from '@/context/UserContext';
 import { followUser, unfollowUser } from '@/lib/firebase/userActions';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
 import { toast } from 'react-toastify';
 import type { UserProfile, WatchedItem, WatchlistItem } from '@/types/user';
 import ProfileEditor from './ProfileEditor';
+import { IMG_SMALL } from '@/lib/tmdb/client';
 
 const BLANK = '/blank.png';
 
@@ -31,8 +30,11 @@ export default function ProfilePage({ profileID }: Props) {
   const [followed, setFollowed] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState<'watched' | 'watchlist'>('watched');
+  const [peopleModal, setPeopleModal] = useState<'followers' | 'following' | null>(null);
+  const [modalUsers, setModalUsers] = useState<Array<{ uid: string; name: string; at: string }>>([]);
+  const [modalLoading, setModalLoading] = useState(false);
 
-  // Load profile data
   useEffect(() => {
     if (isOwnProfile) {
       setProfileData({
@@ -68,12 +70,30 @@ export default function ProfilePage({ profileID }: Props) {
     return () => unsubscribe();
   }, [profileID, isOwnProfile, userName, userAt, userBio, userFollows, userFollowers, userWatched, userToWatch, userImage]);
 
-  // Track followed state
   useEffect(() => {
     if (!isOwnProfile && userFollows) {
       setFollowed(userFollows.includes(profileID));
     }
   }, [userFollows, profileID, isOwnProfile]);
+
+  const openPeopleModal = async (type: 'followers' | 'following') => {
+    const ids = type === 'followers' ? (profileData.followers ?? []) : (profileData.follows ?? []);
+    setPeopleModal(type);
+    setModalLoading(true);
+    setModalUsers([]);
+    try {
+      const users = await Promise.all(
+        ids.map(async (uid) => {
+          const snap = await getDoc(doc(db, 'users', uid));
+          const data = snap.data();
+          return { uid, name: (data?.name as string) ?? uid, at: (data?.at as string) ?? '' };
+        })
+      );
+      setModalUsers(users);
+    } finally {
+      setModalLoading(false);
+    }
+  };
 
   const handleFollow = async () => {
     if (!userID) return;
@@ -94,96 +114,150 @@ export default function ProfilePage({ profileID }: Props) {
   };
 
   const watched: WatchedItem[] = profileData.watched ?? [];
-  const watchlist: WatchlistItem[] = profileData.goingToWatch ?? [];
+  const watchlist: WatchlistItem[] = (profileData.goingToWatch as WatchlistItem[]) ?? [];
 
   return (
-    <div className="profile-div">
-      <div className="profile-header">
-        <div>
-          <div className="avatar" style={{ backgroundImage: `url(${profileImage})` }} />
-          <p className="profile-name">{profileData.name}</p>
-          <p className="profile-handle">@{profileData.at}</p>
-          {profileData.bio && <p className="bio">{profileData.bio}</p>}
-          <div className="follow-counts">
-            <span>{profileData.followers?.length ?? 0} followers</span>
-            <span>{profileData.follows?.length ?? 0} following</span>
-          </div>
+    <div style={{ background: '#0a0a0f', minHeight: '100vh' }}>
+      {/* Profile editor modal — must live outside .profile-header-row because
+          transform: translateY on that element breaks position:fixed descendants */}
+      <ProfileEditor open={isEditing} onClose={() => setIsEditing(false)} />
 
+      {/* Cover gradient */}
+      <div className="profile-cover" />
+
+      {/* Avatar + name row */}
+      <div className="profile-header-row">
+        <Image
+          className="profile-avatar-img"
+          src={profileImage}
+          alt={profileData.name ?? 'Avatar'}
+          width={100}
+          height={100}
+        />
+        <div className="profile-name-block">
+          <h1>{profileData.name}</h1>
+          {profileData.at && <p className="profile-at">@{profileData.at}</p>}
+          {profileData.bio && <p className="profile-bio">{profileData.bio}</p>}
+          <div className="profile-stats-row">
+            <button className="profile-stat-btn" onClick={() => openPeopleModal('followers')}>
+              <span>{profileData.followers?.length ?? 0}</span> followers
+            </button>
+            <button className="profile-stat-btn" onClick={() => openPeopleModal('following')}>
+              <span>{profileData.follows?.length ?? 0}</span> following
+            </button>
+            <span><span style={{ color: 'rgba(255,255,255,0.8)', fontWeight: 600 }}>{watched.length}</span> films</span>
+          </div>
+        </div>
+        <div className="profile-action-row">
           {isOwnProfile ? (
             <>
-              <Button variant="outline" onClick={() => setIsEditing(true)}>Edit Profile</Button>
+              <button className="btn-ghost" onClick={() => setIsEditing(true)}>Edit Profile</button>
               <Link href={`/${userAt}/stats`}>
-                <Button variant="ghost">Stats</Button>
+                <button className="btn-ghost">Stats</button>
               </Link>
-              <ProfileEditor open={isEditing} onClose={() => setIsEditing(false)} />
             </>
           ) : userID ? (
-            <Button onClick={handleFollow} disabled={followLoading} variant={followed ? 'outline' : 'default'}>
+            <button className="btn-primary" onClick={handleFollow} disabled={followLoading}>
               {followLoading ? '...' : followed ? 'Unfollow' : 'Follow'}
-            </Button>
+            </button>
           ) : (
-            <Link href="/signin"><Button>Follow</Button></Link>
+            <Link href="/signin"><button className="btn-primary">Follow</button></Link>
           )}
         </div>
       </div>
 
+      {/* Main content */}
       <div className="profile-main">
-        <Tabs defaultValue="watched">
-          <TabsList>
-            <TabsTrigger value="watched">Watched ({watched.length})</TabsTrigger>
-            <TabsTrigger value="watchlist">Watchlist ({watchlist.length})</TabsTrigger>
-          </TabsList>
+        <div className="profile-tabs-row">
+          <button
+            className={`profile-tab-btn${activeTab === 'watched' ? ' active' : ''}`}
+            onClick={() => setActiveTab('watched')}
+          >
+            Watched ({watched.length})
+          </button>
+          <button
+            className={`profile-tab-btn${activeTab === 'watchlist' ? ' active' : ''}`}
+            onClick={() => setActiveTab('watchlist')}
+          >
+            Watchlist ({watchlist.length})
+          </button>
+        </div>
 
-          <TabsContent value="watched">
-            {watched.length === 0 ? (
-              <p className="empty-state">No films watched yet.</p>
-            ) : (
-              <div className="watched-grid">
-                {watched.map((item, i) => (
-                  <div key={`${item.id}-${i}`} className="watched-item">
-                    <Link href={`/${item.mediaType}/${item.id}`}>
-                      <Image
-                        src={item.poster || BLANK}
-                        alt={item.title}
-                        width={100}
-                        height={150}
-                        className="poster rounded"
-                      />
-                    </Link>
-                    <div className="watched-info">
-                      <p className="watched-title">{item.title}</p>
-                      {item.note && <p className="watched-note">&ldquo;{item.note}&rdquo;</p>}
+        {activeTab === 'watched' && (
+          watched.length === 0 ? (
+            <p style={{ color: 'rgba(255,255,255,0.5)', padding: '20px 0' }}>No films watched yet.</p>
+          ) : (
+            <div className="poster-grid">
+              {watched.map((item: WatchedItem, i: number) => (
+                <Link key={`${item.id}-${i}`} href={`/${item.mediaType}/${item.id}`}>
+                  <div className="poster-grid-item">
+                    <Image
+                      src={item.poster ? IMG_SMALL + item.poster : BLANK}
+                      alt={item.title}
+                      width={185}
+                      height={278}
+                    />
+                    <div className="poster-grid-overlay">
+                      <p>{item.title}</p>
+                      {item.note && <p className="poster-note">&ldquo;{item.note}&rdquo;</p>}
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </TabsContent>
+                </Link>
+              ))}
+            </div>
+          )
+        )}
 
-          <TabsContent value="watchlist">
-            {watchlist.length === 0 ? (
-              <p className="empty-state">Watchlist is empty.</p>
-            ) : (
-              <div className="watched-grid">
-                {watchlist.map((item, i) => (
-                  <div key={`${item.id}-${i}`} className="watched-item">
-                    <Link href={`/${item.mediaType}/${item.id}`}>
-                      <Image
-                        src={item.poster || BLANK}
-                        alt={item.title}
-                        width={100}
-                        height={150}
-                        className="poster rounded"
-                      />
-                    </Link>
-                    <p className="watched-title">{item.title}</p>
+        {activeTab === 'watchlist' && (
+          watchlist.length === 0 ? (
+            <p style={{ color: 'rgba(255,255,255,0.5)', padding: '20px 0' }}>Watchlist is empty.</p>
+          ) : (
+            <div className="poster-grid">
+              {watchlist.map((item: WatchlistItem, i: number) => (
+                <Link key={`${item.id}-${i}`} href={`/${item.mediaType}/${item.id}`}>
+                  <div className="poster-grid-item">
+                    <Image
+                      src={item.poster ? IMG_SMALL + item.poster : BLANK}
+                      alt={item.title}
+                      width={185}
+                      height={278}
+                    />
+                    <div className="poster-grid-overlay">
+                      <p>{item.title}</p>
+                    </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+                </Link>
+              ))}
+            </div>
+          )
+        )}
       </div>
+      {peopleModal && (
+        <div className="modal-backdrop" onClick={() => setPeopleModal(null)}>
+          <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+            <h2 className="modal-title" style={{ textTransform: 'capitalize' }}>{peopleModal}</h2>
+            {modalLoading ? (
+              <p style={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', padding: '20px 0' }}>Loading…</p>
+            ) : modalUsers.length === 0 ? (
+              <p style={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', padding: '20px 0' }}>No {peopleModal} yet.</p>
+            ) : (
+              <ul className="people-list">
+                {modalUsers.map((u) => (
+                  <li key={u.uid} className="people-list-item">
+                    <Link href={`/${u.at}`} onClick={() => setPeopleModal(null)}>
+                      <span className="people-list-name">{u.name}</span>
+                      {u.at && <span className="people-list-at">@{u.at}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="modal-actions">
+              <button className="btn-ghost" onClick={() => setPeopleModal(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

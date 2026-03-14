@@ -8,6 +8,9 @@
   --accent:         #e5191e;
   --border:         rgba(255, 255, 255, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.04);
+  --glass-bg:     rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-blur:   blur(20px) saturate(180%);
   --font-mono: ui-monospace, Menlo, Monaco, 'Cascadia Mono', 'Segoe UI Mono',
     'Roboto Mono', 'Oxygen Mono', 'Ubuntu Monospace', 'Source Code Pro',
     'Fira Mono', 'Droid Sans Mono', 'Courier New', monospace;
@@ -797,30 +800,43 @@ header > nav > ul > li > a:hover { color: #fff; }
 }
 
 .btn-primary {
-  background: #e50914;
+  background: var(--accent);
+  color: #ffffff;
   border: none;
   border-radius: 8px;
-  padding: 8px 18px;
-  color: #fff;
+  padding: 10px 20px;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
   cursor: pointer;
-  font-size: 0.85em;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  transition: background 0.2s;
+  transition: opacity 0.2s ease;
 }
-.btn-primary:hover { background: #f40612; }
+
+.btn-primary:hover {
+  opacity: 0.85;
+}
 
 .btn-ghost {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 18px;
-  color: #fff;
+  padding: 10px 20px;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
   cursor: pointer;
-  font-size: 0.85em;
-  transition: background 0.2s;
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
-.btn-ghost:hover { background: rgba(255,255,255,0.15); }
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  border-color: rgba(255, 255, 255, 0.2);
+}
 
 .profile-main {
   max-width: 900px;
@@ -1384,23 +1400,59 @@ header > nav > ul > li > a:hover { color: #fff; }
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  z-index: 200;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  z-index: 200;
+  padding: 16px;
 }
 
 .modal-box {
-  background: #141418;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
+  background: rgba(20, 20, 20, 0.85);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  width: min(520px, 92vw);
+  max-height: 90vh;
+  overflow-y: auto;
   padding: 32px;
+  position: relative;
+}
+
+.modal-box input,
+.modal-box textarea,
+.modal-box select {
   width: 100%;
-  max-width: 440px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.modal-box input:focus,
+.modal-box textarea:focus,
+.modal-box select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(229, 25, 30, 0.15);
+}
+
+.modal-box label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
 }
 
 .modal-title {
