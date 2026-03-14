@@ -1417,3 +1417,179 @@ header > nav > ul > li > a:hover { color: #fff; }
   .cast-bio h1 { font-size: 1.4em; }
   .scroll-arrow { opacity: 1; width: 28px; height: 28px; }
 }
+
+/* ── Watch Providers ───────────────────────────────────────────────── */
+.watch-providers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+.wp-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wp-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.wp-logos {
+  display: flex;
+  gap: 6px;
+}
+.wp-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  transition: transform 0.15s, opacity 0.15s;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.wp-logo:hover {
+  transform: scale(1.1);
+  opacity: 1;
+}
+.wp-logo--dim {
+  opacity: 0.65;
+}
+
+/* ── Episode Tracker ───────────────────────────────────────────────── */
+.season-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 16px 32px;
+}
+.season-card {
+  background: var(--bg-card, #111);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.season-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.season-header:hover {
+  background: rgba(255,255,255,0.04);
+}
+.season-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s, background 0.2s;
+}
+.season-check.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.season-check svg {
+  width: 12px;
+  height: 12px;
+  stroke: #fff;
+}
+.season-title {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.season-progress {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+.season-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+.season-chevron.open {
+  transform: rotate(180deg);
+}
+.mark-all-btn {
+  margin: 0 16px 12px auto;
+  display: block;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.mark-all-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.episode-list {
+  border-top: 1px solid var(--border);
+}
+.episode-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.1s;
+}
+.episode-row:last-child {
+  border-bottom: none;
+}
+.episode-row:hover {
+  background: rgba(255,255,255,0.03);
+}
+.episode-still {
+  width: 80px;
+  height: 45px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #1a1a1a;
+}
+.episode-still-placeholder {
+  width: 80px;
+  height: 45px;
+  border-radius: 6px;
+  background: #1a1a1a;
+  flex-shrink: 0;
+}
+.episode-info {
+  flex: 1;
+  min-width: 0;
+}
+.episode-num {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.episode-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.episode-cb {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
