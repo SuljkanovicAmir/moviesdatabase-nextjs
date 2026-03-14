@@ -1,17 +1,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getShow, getShowCast, getSimilarShows, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import { getShow, getShowCast, getSimilarShows, getWatchProviders, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import type { TMDBWatchProviders } from '@/types/tmdb';
 import AddToListButton from '@/components/features/AddToListButton';
+import WatchProviders from '@/components/features/WatchProviders';
+import EpisodeTracker from '@/components/features/EpisodeTracker';
 import CastRow from '@/components/media/CastRow';
 import MediaGrid from '@/components/media/MediaGrid';
 
 export default async function TVDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [show, credits, similar] = await Promise.all([
+  const [show, credits, similar, providersData] = await Promise.all([
     getShow(id),
     getShowCast(id),
     getSimilarShows(id).catch(() => ({ results: [] })),
+    getWatchProviders('tv', id).catch(() => ({ results: {} })),
   ]);
+  const providers = ((providersData.results as Record<string, TMDBWatchProviders>)?.US) ?? null;
 
   return (
     <div className="detail-page">
@@ -68,11 +73,17 @@ export default async function TVDetail({ params }: { params: Promise<{ id: strin
           </div>
           <p className="overview">{show.overview}</p>
           <AddToListButton mediaId={id} title={show.name} mediaType="tv" />
+          <WatchProviders providers={providers} />
         </div>
       </div>
 
       <p className="section-heading">Cast</p>
       <CastRow cast={credits.cast} />
+
+      <EpisodeTracker
+        showId={id}
+        seasons={show.seasons ?? []}
+      />
 
       {similar.results.length > 0 && (
         <>
