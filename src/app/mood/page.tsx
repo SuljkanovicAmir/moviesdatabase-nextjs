@@ -1,24 +1,19 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import MediaCard from '@/components/media/MediaCard';
-import { discoverMovies, discoverShows } from '@/lib/tmdb/client';
-import type { TMDBMovie, TMDBShow } from '@/types/tmdb';
-import type { MoodParams } from '@/app/api/mood/route';
-
-type DiscoverResult = { results: TMDBMovie[] } | { results: TMDBShow[] };
+import type { MoodApiResponse, MoodResult } from '@/app/api/mood/route';
 
 function MoodResults() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get('q') ?? '';
 
-  const [results, setResults] = useState<(TMDBMovie | TMDBShow)[]>([]);
+  const [results, setResults] = useState<MoodResult[]>([]);
+  const [mediaType, setMediaType] = useState<'movie' | 'tv'>('movie');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [moodParams, setMoodParams] = useState<MoodParams | null>(null);
 
   useEffect(() => {
     if (!query.trim()) return;
@@ -30,21 +25,11 @@ function MoodResults() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: query }),
       }))
-      .then((r) => r.json() as Promise<MoodParams>)
-      .then((params) => {
-        setMoodParams(params);
-        const discoverParams = {
-          genreIds: params.genres,
-          decade: params.decade ?? undefined,
-          minRating: params.minRating || undefined,
-          sortBy: params.sortBy,
-          page: 1,
-        };
-        return (params.mediaType === 'tv'
-          ? discoverShows(discoverParams)
-          : discoverMovies(discoverParams)) as Promise<DiscoverResult>;
+      .then((r) => r.json() as Promise<MoodApiResponse>)
+      .then((data) => {
+        setMediaType(data.mediaType);
+        setResults(data.results);
       })
-      .then((r) => setResults(r.results as (TMDBMovie | TMDBShow)[]))
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [query]);
@@ -56,11 +41,9 @@ function MoodResults() {
           <div className="mood-page-label">AI Mood Results</div>
           <h1 className="mood-page-query">&ldquo;{query}&rdquo;</h1>
           <div className="mood-page-meta">
-            {moodParams && (
-              <span className="mood-page-type-badge">
-                {moodParams.mediaType === 'tv' ? 'TV Shows' : 'Movies'}
-              </span>
-            )}
+            <span className="mood-page-type-badge">
+              {mediaType === 'tv' ? 'TV Shows' : 'Movies'}
+            </span>
             <button className="mood-page-retry" onClick={() => router.back()}>
               ← Try another vibe
             </button>
@@ -91,18 +74,15 @@ function MoodResults() {
 
         {!loading && results.length > 0 && (
           <div className="media-grid">
-            {results.map((item) => {
-              const isMovie = 'title' in item;
-              return (
-                <MediaCard
-                  key={item.id}
-                  id={item.id}
-                  title={isMovie ? item.title : (item as TMDBShow).name}
-                  posterPath={item.poster_path}
-                  mediaType={isMovie ? 'movie' : 'tv'}
-                />
-              );
-            })}
+            {results.map((item) => (
+              <MediaCard
+                key={item.id}
+                id={item.id}
+                title={item.title ?? item.name ?? ''}
+                posterPath={item.poster_path}
+                mediaType={mediaType}
+              />
+            ))}
           </div>
         )}
       </div>
