@@ -3278,3 +3278,139 @@ header > nav > ul > li > a:hover { color: #fff; }
   .comments-empty, .tab-empty { padding: 28px 16px; }
   .cast-round-outer { padding: 4px 16px 16px; }
 }
+
+/* ── Mood overlay (header) ──────────────────────────────── */
+.header-mood-wrap {
+  position: relative;
+}
+
+.header-mood-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  line-height: 1;
+  color: var(--text-primary);
+  opacity: 0.7;
+}
+.header-mood-btn:hover {
+  opacity: 1;
+  background: rgba(255,255,255,0.07);
+}
+
+.header-mood-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: searchExpand 0.2s ease;
+}
+
+.header-mood-input {
+  width: 320px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: var(--font-dm-sans);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.header-mood-input::placeholder { color: var(--text-muted); }
+.header-mood-input:focus {
+  border-color: var(--accent);
+  background: rgba(255,255,255,0.1);
+}
+
+.header-mood-submit {
+  padding: 8px 14px;
+  font-size: 1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.header-mood-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .header-mood-input { width: 200px; }
+}
+
+/* ── Mood results page ──────────────────────────────────── */
+.mood-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.mood-page-hero {
+  margin-bottom: 48px;
+}
+
+.mood-page-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-family: var(--font-dm-sans);
+}
+
+.mood-page-query {
+  font-family: var(--font-dm-serif);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: var(--text-primary);
+  margin: 0 0 16px;
+  line-height: 1.2;
+}
+
+.mood-page-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mood-page-type-badge {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.mood-page-retry {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  padding: 0;
+  transition: color 0.2s;
+  font-family: var(--font-dm-sans);
+}
+.mood-page-retry:hover { color: var(--text-primary); }
+
+.mood-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 20px;
+}
+
+.mood-skeleton-card {
+  aspect-ratio: 2/3;
+  border-radius: 10px;
+}
+
+.mood-empty {
+  text-align: center;
+  padding: 80px 24px;
+  color: var(--text-muted);
+}
+.mood-empty p { margin-bottom: 24px; font-size: 1rem; }
