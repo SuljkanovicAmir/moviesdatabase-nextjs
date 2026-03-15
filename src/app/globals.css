@@ -3345,7 +3345,13 @@ header > nav > ul > li > a:hover { color: #fff; }
 .mood-page {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: 110px 24px 80px;
+}
+
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 20px;
 }
 
 .mood-page-hero {
@@ -3414,3 +3420,8 @@ header > nav > ul > li > a:hover { color: #fff; }
   color: var(--text-muted);
 }
 .mood-empty p { margin-bottom: 24px; font-size: 1rem; }
+
+@media (max-width: 768px) {
+  .mood-page { padding-top: 90px; }
+  .media-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+}
