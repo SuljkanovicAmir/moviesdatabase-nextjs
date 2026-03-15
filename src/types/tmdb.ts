@@ -4,6 +4,12 @@ export interface TMDBCollection {
   parts: TMDBMovie[];
 }
 
+export interface TMDBLanguage {
+  iso_639_1: string;
+  name: string;
+  english_name: string;
+}
+
 export interface TMDBMovie {
   id: number;
   title: string;
@@ -16,6 +22,8 @@ export interface TMDBMovie {
   genres: { id: number; name: string }[];
   media_type?: 'movie';
   belongs_to_collection?: { id: number; name: string } | null;
+  imdb_id?: string | null;
+  spoken_languages?: TMDBLanguage[];
 }
 
 export interface TMDBShow {
@@ -30,6 +38,7 @@ export interface TMDBShow {
   genres: { id: number; name: string }[];
   media_type?: 'tv';
   seasons?: { season_number: number; name: string; episode_count: number }[];
+  spoken_languages?: TMDBLanguage[];
 }
 
 export interface TMDBCastMember {

@@ -1,21 +1,30 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getShow, getShowCast, getSimilarShows, getWatchProviders, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import { getShow, getShowCast, getSimilarShows, getWatchProviders, getVideos, getShowExternalIds, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBWatchProviders } from '@/types/tmdb';
+import { getOmdbData } from '@/lib/omdb/client';
 import AddToListButton from '@/components/features/AddToListButton';
+import TrailerButton from '@/components/features/TrailerButton';
 import WatchProviders from '@/components/features/WatchProviders';
 import EpisodeTracker from '@/components/features/EpisodeTracker';
-import CastRow from '@/components/media/CastRow';
-import MediaGrid from '@/components/media/MediaGrid';
+import ScoresPanel from '@/components/features/ScoresPanel';
+import DetailTabs from '@/components/features/DetailTabs';
 
 export default async function TVDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [show, credits, similar, providersData] = await Promise.all([
+  const [show, credits, similar, providersData, videos, externalIds, imagesData] = await Promise.all([
     getShow(id),
     getShowCast(id),
     getSimilarShows(id).catch(() => ({ results: [] })),
     getWatchProviders('tv', id).catch(() => ({ results: {} })),
+    getVideos('tv', id).catch(() => ({ results: [] })),
+    getShowExternalIds(id).catch(() => ({ imdb_id: null })),
+    getImages('tv', id).catch(() => ({ backdrops: [] })),
   ]);
+  const omdb = await getOmdbData(externalIds.imdb_id ?? '').catch(() => null);
+  const trailer = videos.results.find(
+    (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official
+  ) ?? videos.results.find((v) => v.site === 'YouTube' && v.type === 'Trailer');
   const providers = ((providersData.results as Record<string, TMDBWatchProviders>)?.US) ?? null;
 
   return (
@@ -71,26 +80,30 @@ export default async function TVDetail({ params }: { params: Promise<{ id: strin
               <span className="genre-tag">{show.genres[1].name}</span>
             )}
           </div>
+          <div className="action-strip">
+            <AddToListButton mediaId={id} title={show.name} mediaType="tv" />
+            {trailer && <TrailerButton videoKey={trailer.key} />}
+          </div>
           <p className="overview">{show.overview}</p>
-          <AddToListButton mediaId={id} title={show.name} mediaType="tv" />
+          <ScoresPanel data={omdb} />
           <WatchProviders providers={providers} />
         </div>
       </div>
-
-      <p className="section-heading">Cast</p>
-      <CastRow cast={credits.cast} />
 
       <EpisodeTracker
         showId={id}
         seasons={show.seasons ?? []}
       />
 
-      {similar.results.length > 0 && (
-        <>
-          <p className="section-heading">Similar Shows</p>
-          <MediaGrid title="" items={similar.results} mediaType="tv" />
-        </>
-      )}
+      <DetailTabs
+        cast={credits.cast}
+        similar={similar.results}
+        backdrops={imagesData.backdrops}
+        languages={show.spoken_languages ?? []}
+        mediaId={id}
+        mediaType="tv"
+        title={show.name}
+      />
     </div>
   );
 }

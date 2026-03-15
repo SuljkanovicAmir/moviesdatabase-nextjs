@@ -70,7 +70,7 @@ async function fetchMediaMeta(id: number, mediaType: 'movie' | 'tv'): Promise<Me
 
 export const addToWatched = async (
   uid: string,
-  item: { id: number; title: string; poster?: string; mediaType?: 'movie' | 'tv'; note?: string; rating?: number }
+  item: { id: number; title: string; poster?: string; mediaType?: 'movie' | 'tv'; note?: string; rating?: number; name?: string }
 ) => {
   const mediaType = item.mediaType ?? 'movie';
   const meta = await fetchMediaMeta(item.id, mediaType);
@@ -82,6 +82,7 @@ export const addToWatched = async (
     title: item.title,
     poster: item.poster ?? '',
     mediaType,
+    name: item.name ?? '',
     timeStamp: Timestamp.now(),
     watchedAt: Timestamp.now(),
     review: item.note ?? '',

@@ -45,25 +45,25 @@ export const getSimilarShows = (id: string) =>
   tmdb<{ results: TMDBShow[] }>(`/tv/${id}/similar`);
 
 export const getUpcomingMovies = () =>
-  tmdb<{ results: TMDBMovie[] }>("/movie/upcoming");
+  tmdb<{ results: TMDBMovie[] }>("/movie/upcoming?language=en-US&region=US");
 
 export const getPopularMovies = () =>
-  tmdb<{ results: TMDBMovie[] }>("/movie/popular");
+  tmdb<{ results: TMDBMovie[] }>("/movie/popular?language=en-US&region=US");
 
 export const getTopRatedMovies = () =>
-  tmdb<{ results: TMDBMovie[] }>("/movie/top_rated");
+  tmdb<{ results: TMDBMovie[] }>("/movie/top_rated?language=en-US");
 
 export const getTopRatedShows = () =>
-  tmdb<{ results: TMDBShow[] }>("/tv/top_rated");
+  tmdb<{ results: TMDBShow[] }>("/tv/top_rated?language=en-US");
 
 export const getOnAirShows = () =>
-  tmdb<{ results: TMDBShow[] }>("/tv/on_the_air");
+  tmdb<{ results: TMDBShow[] }>("/tv/on_the_air?language=en-US");
 
 export const getTrendingShows = () =>
   tmdb<{ results: TMDBShow[] }>("/trending/tv/week");
 
 export const getPopularShows = () =>
-  tmdb<{ results: TMDBShow[] }>("/tv/popular");
+  tmdb<{ results: TMDBShow[] }>("/tv/popular?language=en-US");
 
 export const getCastDetails = (id: string) => tmdb<TMDBPerson>(`/person/${id}`);
 
@@ -91,6 +91,14 @@ export const getVideos = (mediaType: 'movie' | 'tv', id: string) =>
     `/${mediaType}/${id}/videos`
   );
 
+export const getShowExternalIds = (id: string) =>
+  tmdb<{ imdb_id: string | null }>(`/tv/${id}/external_ids`);
+
+export const getImages = (mediaType: 'movie' | 'tv', id: string) =>
+  tmdb<{ backdrops: { file_path: string }[] }>(
+    `/${mediaType}/${id}/images?include_image_language=null,en`
+  );
+
 export const searchMulti = async (
   query: string,
 ): Promise<TMDBSearchResult[]> => {
@@ -109,10 +117,10 @@ export const searchMulti = async (
 // --- New functions ---
 
 export const getNowPlayingMovies = () =>
-  tmdb<{ results: TMDBMovie[] }>('/movie/now_playing');
+  tmdb<{ results: TMDBMovie[] }>('/movie/now_playing?language=en-US&region=US');
 
 export const getAiringTodayShows = () =>
-  tmdb<{ results: TMDBShow[] }>('/tv/airing_today');
+  tmdb<{ results: TMDBShow[] }>('/tv/airing_today?language=en-US');
 
 export const getMovieGenres = () =>
   tmdb<{ genres: { id: number; name: string }[] }>('/genre/movie/list');

@@ -1,21 +1,33 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getMovie, getMovieCast, getSimilarMovies, getWatchProviders, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import { getMovie, getMovieCast, getSimilarMovies, getWatchProviders, getCollection, getVideos, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBWatchProviders } from '@/types/tmdb';
+import { getOmdbData } from '@/lib/omdb/client';
 import AddToListButton from '@/components/features/AddToListButton';
+import TrailerButton from '@/components/features/TrailerButton';
 import WatchProviders from '@/components/features/WatchProviders';
-import CastRow from '@/components/media/CastRow';
-import MediaGrid from '@/components/media/MediaGrid';
+import CollectionTracker from '@/components/features/CollectionTracker';
+import ScoresPanel from '@/components/features/ScoresPanel';
+import DetailTabs from '@/components/features/DetailTabs';
 
 export default async function MovieDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [movie, credits, similar, providersData] = await Promise.all([
+  const [movie, credits, similar, providersData, videos, imagesData] = await Promise.all([
     getMovie(id),
     getMovieCast(id),
     getSimilarMovies(id).catch(() => ({ results: [] })),
     getWatchProviders('movie', id).catch(() => ({ results: {} })),
+    getVideos('movie', id).catch(() => ({ results: [] })),
+    getImages('movie', id).catch(() => ({ backdrops: [] })),
   ]);
+  const omdb = await getOmdbData(movie.imdb_id ?? '').catch(() => null);
+  const trailer = videos.results.find(
+    (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official
+  ) ?? videos.results.find((v) => v.site === 'YouTube' && v.type === 'Trailer');
   const providers = ((providersData.results as Record<string, TMDBWatchProviders>)?.US) ?? null;
+  const collection = movie.belongs_to_collection?.id
+    ? await getCollection(movie.belongs_to_collection.id).catch(() => null)
+    : null;
 
   return (
     <div className="detail-page">
@@ -70,21 +82,29 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
               <span className="genre-tag">{movie.genres[1].name}</span>
             )}
           </div>
+          <div className="action-strip">
+            <AddToListButton mediaId={id} title={movie.title} mediaType="movie" />
+            {trailer && <TrailerButton videoKey={trailer.key} />}
+          </div>
           <p className="overview">{movie.overview}</p>
-          <AddToListButton mediaId={id} title={movie.title} mediaType="movie" />
+          <ScoresPanel data={omdb} />
           <WatchProviders providers={providers} />
         </div>
       </div>
 
-      <p className="section-heading">Cast</p>
-      <CastRow cast={credits.cast} />
-
-      {similar.results.length > 0 && (
-        <>
-          <p className="section-heading">Similar Movies</p>
-          <MediaGrid title="" items={similar.results} mediaType="movie" />
-        </>
+      {collection && collection.parts.length > 1 && (
+        <CollectionTracker collection={collection} />
       )}
+
+      <DetailTabs
+        cast={credits.cast}
+        similar={similar.results}
+        backdrops={imagesData.backdrops}
+        languages={movie.spoken_languages ?? []}
+        mediaId={id}
+        mediaType="movie"
+        title={movie.title}
+      />
     </div>
   );
 }
