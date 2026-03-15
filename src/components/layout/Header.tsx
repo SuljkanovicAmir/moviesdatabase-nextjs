@@ -11,6 +11,15 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { searchMulti, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBSearchResult } from '@/types/tmdb';
 
+const MOOD_PRESETS = [
+  { label: 'Slow burn thriller', emoji: '🌧' },
+  { label: 'Feel-good comedy', emoji: '☀️' },
+  { label: 'Mind-bending sci-fi', emoji: '🌌' },
+  { label: 'Cozy romance', emoji: '🍷' },
+  { label: 'Late night horror', emoji: '👻' },
+  { label: 'Epic adventure', emoji: '⚔️' },
+];
+
 export default function Header() {
   const router = useRouter();
   const { signout, userName, userImage, userAt, pending } = useUser();
@@ -126,11 +135,13 @@ export default function Header() {
   if (pending) return <Loading />;
 
   return (
-    <header className={isHeaderVisible ? 'header-visible' : 'header-hidden'}>
+    <header className={`${isHeaderVisible ? 'header-visible' : 'header-hidden'}${moodOpen ? ' mood-active' : ''}`}>
       <nav>
         <ul>
           <li className="nav-brand">
-            <Link href="/"><span>Cine</span>boxd</Link>
+            <Link href="/">
+              <Image src="/logo.svg" alt="Cineboxd" width={30} height={36} priority />
+            </Link>
           </li>
           <li className="nav-link">
             <Link href="/movies">Movies</Link>
@@ -215,34 +226,57 @@ export default function Header() {
           <li className="header-mood-wrap" ref={moodRef}>
             {moodOpen ? (
               <div className="header-mood-active">
-                <input
-                  ref={moodInputRef}
-                  className="header-mood-input"
-                  type="text"
-                  placeholder="Describe a vibe… e.g. slow burn thriller in the rain"
-                  value={moodQuery}
-                  onChange={(e) => setMoodQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleMoodSubmit();
-                    if (e.key === 'Escape') setMoodOpen(false);
-                  }}
-                />
-                <button
-                  className="btn-primary header-mood-submit"
-                  onClick={handleMoodSubmit}
-                  disabled={!moodQuery.trim() || moodLoading}
-                >
-                  {moodLoading ? '...' : '✨'}
-                </button>
-                <button className="header-search-close" onClick={() => setMoodOpen(false)} aria-label="Close mood">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  </svg>
-                </button>
+                <div className="header-mood-top-row">
+                  <button className="header-mood-back" onClick={() => setMoodOpen(false)} aria-label="Close mood">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                      <path d="M10 3L5 8l5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </button>
+                  <input
+                    ref={moodInputRef}
+                    className="header-mood-input"
+                    type="text"
+                    placeholder="Describe a vibe… e.g. slow burn thriller in the rain"
+                    value={moodQuery}
+                    onChange={(e) => setMoodQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleMoodSubmit();
+                      if (e.key === 'Escape') setMoodOpen(false);
+                    }}
+                  />
+                  <button
+                    className="btn-primary header-mood-submit"
+                    onClick={handleMoodSubmit}
+                    disabled={!moodQuery.trim() || moodLoading}
+                  >
+                    {moodLoading ? '...' : '✨'}
+                  </button>
+                </div>
+                {!moodQuery && (
+                  <div className="header-mood-chips">
+                    {MOOD_PRESETS.map((preset) => (
+                      <button
+                        key={preset.label}
+                        className="mood-preset-chip"
+                        onClick={() => {
+                          setMoodLoading(true);
+                          setMoodOpen(false);
+                          router.push(`/mood?q=${encodeURIComponent(preset.label)}`);
+                        }}
+                      >
+                        <span className="mood-preset-emoji">{preset.emoji}</span>
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <button className="header-mood-btn" onClick={() => setMoodOpen(true)} aria-label="AI mood search" title="Discover by mood">
-                ✨
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+                  <path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/>
+                </svg>
               </button>
             )}
           </li>
