@@ -26,6 +26,13 @@ export default function Header() {
   const inputRef = useRef<HTMLInputElement>(null);
   const debouncedSearch = useDebounce(searchQuery, 300);
 
+  // Mood state
+  const [moodOpen, setMoodOpen] = useState(false);
+  const [moodQuery, setMoodQuery] = useState('');
+  const [moodLoading, setMoodLoading] = useState(false);
+  const moodRef = useRef<HTMLLIElement>(null);
+  const moodInputRef = useRef<HTMLInputElement>(null);
+
   const handleScroll = useCallback(() => {
     const currentScrollPos = window.scrollY;
     setIsHeaderVisible(prevScrollPos > currentScrollPos || currentScrollPos < 10);
@@ -45,6 +52,14 @@ export default function Header() {
       void Promise.resolve().then(() => { setSearchQuery(''); setSearchResults([]); });
     }
   }, [searchOpen]);
+
+  useEffect(() => {
+    if (moodOpen) {
+      moodInputRef.current?.focus();
+    } else {
+      void Promise.resolve().then(() => { setMoodQuery(''); setMoodLoading(false); });
+    }
+  }, [moodOpen]);
 
   // Fetch results on debounced query
   useEffect(() => {
@@ -71,6 +86,16 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handler);
   }, [searchOpen]);
 
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (moodRef.current && !moodRef.current.contains(e.target as Node)) {
+        setMoodOpen(false);
+      }
+    };
+    if (moodOpen) document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [moodOpen]);
+
   // Close on Escape
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -79,6 +104,13 @@ export default function Header() {
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
   }, []);
+
+  const handleMoodSubmit = () => {
+    if (!moodQuery.trim() || moodLoading) return;
+    setMoodLoading(true);
+    setMoodOpen(false);
+    router.push(`/mood?q=${encodeURIComponent(moodQuery.trim())}`);
+  };
 
   const handleSignOut = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -117,25 +149,27 @@ export default function Header() {
           <li className="header-search-wrap" ref={searchRef}>
             {searchOpen ? (
               <div className="header-search-active">
-                <input
-                  ref={inputRef}
-                  className="header-search-input"
-                  type="text"
-                  placeholder="Search movies & TV..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && searchQuery.trim()) {
-                      router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
-                      setSearchOpen(false);
-                    }
-                  }}
-                />
-                <button className="header-search-close" onClick={() => setSearchOpen(false)} aria-label="Close search">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                    <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                  </svg>
-                </button>
+                <div className="header-search-top-row">
+                  <input
+                    ref={inputRef}
+                    className="header-search-input"
+                    type="text"
+                    placeholder="Search movies & TV..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && searchQuery.trim()) {
+                        router.push(`/search?q=${encodeURIComponent(searchQuery)}`);
+                        setSearchOpen(false);
+                      }
+                    }}
+                  />
+                  <button className="header-search-close" onClick={() => setSearchOpen(false)} aria-label="Close search">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                      <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    </svg>
+                  </button>
+                </div>
                 {(searchResults.length > 0 || searchLoading) && (
                   <div className="header-search-dropdown">
                     {searchLoading && <div className="header-search-loading">Searching...</div>}
@@ -174,6 +208,40 @@ export default function Header() {
             ) : (
               <button className="search header-search-btn" onClick={() => setSearchOpen(true)} aria-label="Open search">
                 <Image className="search-img" priority src="/search.svg" alt="Search" width={22} height={22} />
+              </button>
+            )}
+          </li>
+          <li className="header-mood-wrap" ref={moodRef}>
+            {moodOpen ? (
+              <div className="header-mood-active">
+                <input
+                  ref={moodInputRef}
+                  className="header-mood-input"
+                  type="text"
+                  placeholder="Describe a vibe… e.g. slow burn thriller in the rain"
+                  value={moodQuery}
+                  onChange={(e) => setMoodQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleMoodSubmit();
+                    if (e.key === 'Escape') setMoodOpen(false);
+                  }}
+                />
+                <button
+                  className="btn-primary header-mood-submit"
+                  onClick={handleMoodSubmit}
+                  disabled={!moodQuery.trim() || moodLoading}
+                >
+                  {moodLoading ? '...' : '✨'}
+                </button>
+                <button className="header-search-close" onClick={() => setMoodOpen(false)} aria-label="Close mood">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            ) : (
+              <button className="header-mood-btn" onClick={() => setMoodOpen(true)} aria-label="AI mood search" title="Discover by mood">
+                ✨
               </button>
             )}
           </li>
