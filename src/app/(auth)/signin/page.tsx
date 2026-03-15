@@ -1,13 +1,11 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useUser } from '@/context/UserContext';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+
+import { useUser } from '@/context/UserContext';
 
 const FIREBASE_ERRORS: Record<string, string> = {
   'auth/user-not-found': 'No account found with this email.',
@@ -40,39 +38,43 @@ export default function SignIn() {
   };
 
   return (
-    <div className="auth-container">
-      <h1>Sign In</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
-        <div>
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-          />
-        </div>
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Signing in...' : 'Sign In'}
-        </Button>
-        <p>
-          No account?{' '}
-          <Link href="/signup">Sign up</Link>
-        </p>
-      </form>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Sign In</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              className="form-input"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              className="form-input"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
+          </div>
+          <button type="submit" className="auth-submit-btn" disabled={loading}>
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+          <p className="auth-link">
+            No account?{' '}
+            <Link href="/signup">Sign up</Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }

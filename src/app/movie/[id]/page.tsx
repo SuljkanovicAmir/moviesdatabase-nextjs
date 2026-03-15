@@ -1,14 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getMovie, getMovieCast, getSimilarMovies, getWatchProviders, getCollection, getVideos, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
-import type { TMDBWatchProviders } from '@/types/tmdb';
-import { getOmdbData } from '@/lib/omdb/client';
+
 import AddToListButton from '@/components/features/AddToListButton';
+import CollectionTracker from '@/components/features/CollectionTracker';
+import DetailTabs from '@/components/features/DetailTabs';
+import ScoresPanel from '@/components/features/ScoresPanel';
 import TrailerButton from '@/components/features/TrailerButton';
 import WatchProviders from '@/components/features/WatchProviders';
-import CollectionTracker from '@/components/features/CollectionTracker';
-import ScoresPanel from '@/components/features/ScoresPanel';
-import DetailTabs from '@/components/features/DetailTabs';
+import { getOmdbData } from '@/lib/omdb/client';
+import { getMovie, getMovieCast, getSimilarMovies, getWatchProviders, getCollection, getVideos, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import type { TMDBWatchProviders } from '@/types/tmdb';
 
 export default async function MovieDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

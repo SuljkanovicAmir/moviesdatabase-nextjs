@@ -1,7 +1,8 @@
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase/db';
 import { notFound } from 'next/navigation';
+
 import ProfilePage from '@/components/profile/ProfilePage';
+import { db } from '@/lib/firebase/db';
 
 export default async function UserProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;

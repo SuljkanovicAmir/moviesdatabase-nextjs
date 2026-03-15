@@ -1,8 +1,6 @@
 'use client';
 
-import { useUser } from '@/context/UserContext';
 import { useMemo, useEffect } from 'react';
-import type { WatchedItem } from '@/types/user';
 import {
   BarChart,
   Bar,
@@ -12,7 +10,10 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts';
+
+import { useUser } from '@/context/UserContext';
 import { backfillWatchedMeta } from '@/lib/firebase/userActions';
+import type { WatchedItem } from '@/types/user';
 
 const IMG_SMALL = 'https://image.tmdb.org/t/p/w92';
 const MONTH_ORDER = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -49,7 +50,7 @@ function computeStats(watched: WatchedItem[]) {
   const thisYear = new Date().getFullYear();
   let thisYearCount = 0;
 
-  watched.forEach((item) => {
+  for (const item of watched) {
     if (item.watchedAt) {
       const date = new Date(item.watchedAt.seconds * 1000);
       const key = date.toLocaleString('default', { month: 'short', year: '2-digit' });
@@ -63,7 +64,7 @@ function computeStats(watched: WatchedItem[]) {
       ratedCount++;
     }
     if (item.runtime) totalMinutes += item.runtime;
-    item.genres?.forEach((g) => { genreCounts[g] = (genreCounts[g] ?? 0) + 1; });
+    if (item.genres) for (const g of item.genres) { genreCounts[g] = (genreCounts[g] ?? 0) + 1; }
     if (item.year) {
       const decade = Math.floor(item.year / 10) * 10;
       const key = `${decade}s`;
@@ -72,7 +73,7 @@ function computeStats(watched: WatchedItem[]) {
     if (item.director) {
       directorCounts[item.director] = (directorCounts[item.director] ?? 0) + 1;
     }
-  });
+  }
 
   const byMonth = Object.entries(monthCounts)
     .map(([month, count]) => ({ month, count }))
@@ -185,7 +186,7 @@ export default function StatsPage() {
       <div className="stats-header">
         <p className="stats-header-eyebrow">Statistics</p>
         <h1 className="stats-header-title">
-          <span className="stats-header-name">{displayName}&rsquo;s</span> Diary
+          <span className="stats-header-name">{displayName}&rsquo;s</span> Stats
         </h1>
       </div>
 

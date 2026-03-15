@@ -6,6 +6,7 @@
 - NEVER create files unless they're absolutely necessary for achieving your goal
 - ALWAYS prefer editing an existing file to creating a new one
 - NEVER proactively create documentation files (*.md) or README files unless explicitly requested
+- **AFTER every feature or significant change:** create a doc in `/docs/` (named `YYYY-MM-DD-<feature>.md`) summarising what was built, files changed, and any new patterns — then update `memory/MEMORY.md` and the relevant memory files to reflect the new state
 - NEVER save working files, text/mds, or tests to the root folder
 - Never continuously check status after spawning a swarm — wait for results
 - Never add Co-Authored-By credits in commit messages — clear descriptive messages only
@@ -22,7 +23,53 @@
 - Use `/scripts` for utility scripts
 - Use `/examples` for example code
 
-## Project Architecture
+## Cineboxd App Architecture
+
+**App:** Movie/TV tracking app — dark cinematic aesthetic (Apple TV+ / Netflix style)
+
+### Routes
+- `/` — home (trending)
+- `/movies` — movies listing with genre chips + Now Playing
+- `/tv` — TV listing with genre chips + Airing Today
+- `/discover` — full filter page (genre / decade / rating / sort)
+- `/movie/[id]` — movie detail (hero, cast, watch providers, scores, trailer)
+- `/tv/[id]` — TV detail (hero, cast, watch providers, episode tracker, scores)
+- `/[username]` — user profile
+- `/[username]/stats` — watch stats + chart
+- `/feed` — friends activity feed
+- `/search` — full search results
+- `/cast/[id]` — cast member detail
+- `/(auth)/signin`, `/(auth)/signup` — auth pages
+
+### Key Components
+- `Header.tsx` — glassmorphism nav, inline search dropdown, mobile overlay search
+- `BottomNav.tsx` — mobile-only bottom nav (Home / Movies / TV / Discover / Feed)
+- `WatchProviders.tsx` — streaming availability from TMDB (shows on movie + TV detail)
+- `EpisodeTracker.tsx` — TV episode progress tracker (Firebase `tv_progress` collection)
+- `ScoresPanel.tsx` — IMDb / RT / Metacritic scores via OMDb API
+- `MediaCard.tsx` / `MediaGrid.tsx` / `Trending.tsx` — shared media display
+- `AddToWatchedForm.tsx` / `AddToListButton.tsx` — Firestore write actions
+
+### Styling Rules
+- All CSS in `src/app/globals.css` — NO Tailwind utility classes
+- Design tokens in `:root` — use `var(--bg-base)`, `var(--accent)`, `var(--border)` etc.
+- Fonts: DM Sans (body) + DM Serif Display (display/hero) — CSS vars `--font-dm-sans`, `--font-dm-serif`
+- Liquid glass: `.glass` class — use on elevated UI (modals, score cards, chips). NOT on poster cards.
+- Skeleton loading: use `--skeleton-base`/`--skeleton-highlight` tokens + shimmer animation. No global spinners.
+- TMDB images: always `IMG_SMALL` / `IMG_BASE` / `IMG_LARGE` + `path` from `src/lib/tmdb/client.ts`
+
+### Firestore Collections
+- `watched` — `{ movieID, title, userID, timeStamp, rating, review, at, name }`
+- `watchlist` — same structure
+- `users/{uid}` — `{ at, bio, name, followers[], follows[], goingToWatch[] }`
+- `tv_progress/{uid}_{showId}` — `{ uid, showId, watched: { "S1E3": true } }`
+
+### Environment Variables
+- `NEXT_PUBLIC_TMDB_API_KEY` — TMDB API
+- `NEXT_PUBLIC_OMDB_API_KEY` — OMDb API (scores)
+- `NEXT_PUBLIC_FIREBASE_*` — Firebase credentials
+
+## Project Architecture (RuFlo/Swarm)
 
 - Follow Domain-Driven Design with bounded contexts
 - Keep files under 500 lines
@@ -212,10 +259,13 @@ npm run check
 # 2. End SONA trajectory — records the full pre→post arc for learning
 npx @claude-flow/cli@latest hooks post-task --session-id "$SESSION_ID" 2>/dev/null || true
 
-# 3. Store key patterns from this task
+# 3. Store ONE pattern from this task — use a descriptive key, never a timestamp
+# Key format: <topic>-<subtopic> e.g. "firestore-schema", "styling-modal", "tmdb-images"
+# Value: the non-obvious decision, gotcha, or constraint — 1-3 sentences max
+# SKIP if: the pattern is obvious from reading the code, or already in CLAUDE.md
 npx @claude-flow/cli@latest memory store \
-  --key "pattern-$(date +%s)" \
-  --value "<brief description of what was done and key pattern used>" \
+  --key "<descriptive-kebab-case-key>" \
+  --value "<non-obvious decision, gotcha, or constraint learned from this task>" \
   --namespace "cineboxd-patterns" 2>/dev/null || true
 
 # 4. Run neural optimization

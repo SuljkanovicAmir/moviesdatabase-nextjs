@@ -1,16 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { db } from '@/lib/firebase/db';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth } from '@/lib/firebase/auth';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+
+import { auth } from '@/lib/firebase/auth';
+import { db } from '@/lib/firebase/db';
 
 const FIREBASE_ERRORS: Record<string, string> = {
   'auth/email-already-in-use': 'An account with this email already exists.',
@@ -61,62 +59,68 @@ export default function SignUp() {
   };
 
   return (
-    <div className="auth-container">
-      <h1>Create Account</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
-        <div>
-          <Label htmlFor="name">Display Name</Label>
-          <Input
-            id="name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            placeholder="Your name"
-          />
-        </div>
-        <div>
-          <Label htmlFor="username">Username</Label>
-          <Input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value.toLowerCase())}
-            required
-            placeholder="yourhandle"
-          />
-        </div>
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
-        <div>
-          <Label htmlFor="password">Password</Label>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-            minLength={6}
-          />
-        </div>
-        <Button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Create Account'}
-        </Button>
-        <p>
-          Already have an account?{' '}
-          <Link href="/signin">Sign in</Link>
-        </p>
-      </form>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Create Account</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="name">Display Name</label>
+            <input
+              id="name"
+              className="form-input"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              placeholder="Your name"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="username">Username</label>
+            <input
+              id="username"
+              className="form-input"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase())}
+              required
+              placeholder="yourhandle"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              className="form-input"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              className="form-input"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              minLength={6}
+            />
+          </div>
+          <button type="submit" className="auth-submit-btn" disabled={loading}>
+            {loading ? 'Creating account...' : 'Create Account'}
+          </button>
+          <p className="auth-link">
+            Already have an account?{' '}
+            <Link href="/signin">Sign in</Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }

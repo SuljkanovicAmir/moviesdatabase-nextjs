@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getCastDetails, getCastMovies, IMG_MEDIUM } from '@/lib/tmdb/client';
-import MediaCard from '@/components/media/MediaCard';
+
 import BioBio from '@/components/features/BioBio';
+import MediaCard from '@/components/media/MediaCard';
+import { getCastDetails, getCastMovies, IMG_MEDIUM } from '@/lib/tmdb/client';
 
 export default async function CastPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
