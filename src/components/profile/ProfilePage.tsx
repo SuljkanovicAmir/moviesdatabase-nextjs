@@ -122,8 +122,23 @@ export default function ProfilePage({ profileID }: Props) {
           transform: translateY on that element breaks position:fixed descendants */}
       <ProfileEditor open={isEditing} onClose={() => setIsEditing(false)} />
 
-      {/* Cover gradient */}
-      <div className="profile-cover" />
+      {/* Cover — blurred poster collage */}
+      <div className="profile-cover">
+        <div className="profile-cover-posters">
+          {watched.slice(0, 6).filter(i => i.poster).map((item, i) => (
+            <div key={i} className="profile-cover-img-wrap">
+              <Image
+                src={IMG_SMALL + item.poster}
+                alt=""
+                fill
+                sizes="20vw"
+                style={{ objectFit: 'cover' }}
+              />
+            </div>
+          ))}
+        </div>
+        <div className="profile-cover-overlay" />
+      </div>
 
       {/* Avatar + name row */}
       <div className="profile-header-row">
