@@ -1,5 +1,6 @@
-import { create } from 'zustand';
 import type { User } from 'firebase/auth';
+import { create } from 'zustand';
+
 import type { WatchedItem, WatchlistItem } from '@/types/user';
 
 interface UserState {

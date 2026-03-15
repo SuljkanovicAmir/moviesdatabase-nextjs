@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/context/UserContext';
-import { searchMulti, IMG_SMALL } from '@/lib/tmdb/client';
-import { useDebounce } from '@/hooks/useDebounce';
+import { useState, useEffect, useCallback, useRef } from 'react';
+
 import Loading from '@/components/shared/Loading';
+import { useUser } from '@/context/UserContext';
+import { useDebounce } from '@/hooks/useDebounce';
+import { searchMulti, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBSearchResult } from '@/types/tmdb';
 
 export default function Header() {

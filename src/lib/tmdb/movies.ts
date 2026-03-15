@@ -1,5 +1,6 @@
-import { tmdb } from './base';
 import type { TMDBMovie, TMDBCastMember, TMDBCollection, TMDBWatchProviders } from '@/types/tmdb';
+
+import { tmdb } from './base';
 
 export const getMovie = (id: string) =>
   tmdb<TMDBMovie>(`/movie/${id}?append_to_response=credits`, { next: { revalidate: 3600 } });

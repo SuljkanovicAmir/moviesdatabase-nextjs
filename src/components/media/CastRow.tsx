@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef } from 'react';
+
 import { IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBCastMember } from '@/types/tmdb';
 

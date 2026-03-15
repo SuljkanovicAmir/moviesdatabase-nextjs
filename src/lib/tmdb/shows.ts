@@ -1,5 +1,6 @@
-import { tmdb } from './base';
 import type { TMDBShow, TMDBCastMember, TMDBSeason, TMDBWatchProviders } from '@/types/tmdb';
+
+import { tmdb } from './base';
 
 export const getShow = (id: string) =>
   tmdb<TMDBShow>(`/tv/${id}`, { next: { revalidate: 3600 } });

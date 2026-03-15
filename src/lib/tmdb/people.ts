@@ -1,5 +1,6 @@
-import { tmdb } from './base';
 import type { TMDBPerson, TMDBMovie } from '@/types/tmdb';
+
+import { tmdb } from './base';
 
 export const getCastDetails = (id: string) =>
   tmdb<TMDBPerson>(`/person/${id}`, { next: { revalidate: 86400 } });

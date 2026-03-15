@@ -11,8 +11,10 @@ import {
   arrayRemove,
   Timestamp,
 } from 'firebase/firestore';
-import { db } from './db';
+
 import type { MediaMeta, WatchedEpisodeKey } from '@/types/user';
+
+import { db } from './db';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const TMDB_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
@@ -45,12 +47,7 @@ async function fetchMediaMeta(id: number, mediaType: 'movie' | 'tv'): Promise<Me
       director = creators[0]?.name;
     }
 
-    let country: string | undefined;
-    if (mediaType === 'movie') {
-      country = (d.production_countries ?? [])[0]?.iso_3166_1;
-    } else {
-      country = (d.origin_country ?? [])[0];
-    }
+    const country: string | undefined = mediaType === 'movie' ? (d.production_countries ?? [])[0]?.iso_3166_1 : (d.origin_country ?? [])[0];
 
     const dateStr: string | undefined = mediaType === 'movie' ? d.release_date : d.first_air_date;
     const year = dateStr ? new Date(dateStr).getFullYear() : undefined;

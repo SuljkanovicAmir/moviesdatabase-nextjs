@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import type { Timestamp } from 'firebase/firestore';
+import { useState, useEffect } from 'react';
+
 import { db } from '@/lib/firebase/db';
 import { enrichPosters } from '@/lib/tmdb/poster-utils';
 import { chunkArray } from '@/lib/utils';

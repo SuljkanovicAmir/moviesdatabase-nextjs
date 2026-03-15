@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+
 import MediaCard from '@/components/media/MediaCard';
 import { getMovieGenres, getTVGenres, discoverMovies, discoverShows } from '@/lib/tmdb/client';
 import type { DiscoverParams } from '@/lib/tmdb/client';

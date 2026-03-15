@@ -1,4 +1,5 @@
 import { getPopularMovies, getTopRatedMovies, getUpcomingMovies, getNowPlayingMovies, getMovieGenres } from '@/lib/tmdb/movies';
+
 import MoviesClient from './MoviesClient';
 
 export const revalidate = 1800;

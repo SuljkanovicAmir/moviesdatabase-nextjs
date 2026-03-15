@@ -1,19 +1,21 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { collection, onSnapshot, doc, getDoc } from 'firebase/firestore';
+import { ref, getDownloadURL } from 'firebase/storage';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { collection, onSnapshot, doc, getDoc } from 'firebase/firestore';
-import { ref, getDownloadURL } from 'firebase/storage';
+import { useState, useEffect, useRef } from 'react';
+import { toast } from 'react-toastify';
+
+import { useUser } from '@/context/UserContext';
 import { db } from '@/lib/firebase/db';
 import { storage } from '@/lib/firebase/storage';
-import { useUser } from '@/context/UserContext';
 import { followUser, unfollowUser } from '@/lib/firebase/userActions';
-import { toast } from 'react-toastify';
-import type { UserProfile, WatchedItem, WatchlistItem } from '@/types/user';
-import ProfileEditor from './ProfileEditor';
 import { IMG_SMALL } from '@/lib/tmdb/client';
+import type { UserProfile, WatchedItem, WatchlistItem } from '@/types/user';
+
+import ProfileEditor from './ProfileEditor';
 
 const BLANK = '/blank.png';
 

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
-import "./globals.css";
-import { UserProvider } from "@/context/UserContext";
-import Header from "@/components/layout/Header";
-import BottomNav from "@/components/layout/BottomNav";
 import { ToastContainer, Flip } from "react-toastify";
+
+import "./globals.css";
+
+import BottomNav from "@/components/layout/BottomNav";
+import Header from "@/components/layout/Header";
+import { UserProvider } from "@/context/UserContext";
+
 import "react-toastify/dist/ReactToastify.css";
 
 const dmSans = DM_Sans({
@@ -32,7 +35,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${dmSans.variable} ${dmSerifDisplay.variable}`}>
+      <body className={`${dmSans.variable} ${dmSerifDisplay.variable}`} suppressHydrationWarning>
         <UserProvider>
           <Header />
           <ToastContainer transition={Flip} />

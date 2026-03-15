@@ -1,15 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase/db';
-import { useUser } from '@/context/UserContext';
+import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+
+import { useUser } from '@/context/UserContext';
+import { db } from '@/lib/firebase/db';
+
 
 interface Props {
   open: boolean;
@@ -21,6 +18,13 @@ export default function ProfileEditor({ open, onClose }: Props) {
   const [name, setName] = useState(userName);
   const [bio, setBio] = useState(userBio);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setName(userName);
+      setBio(userBio);
+    }
+  }, [open, userName, userBio]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,24 +44,42 @@ export default function ProfileEditor({ open, onClose }: Props) {
     }
   };
 
+  if (!open) return null;
+
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit Profile</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSave} className="editor-form">
-          <div>
-            <Label htmlFor="edit-name">Display Name</Label>
-            <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} required />
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-box" onClick={(e) => e.stopPropagation()}>
+        <h2 className="modal-title">Edit Profile</h2>
+        <form onSubmit={handleSave}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="edit-name">Display Name</label>
+            <input
+              id="edit-name"
+              className="form-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
           </div>
-          <div>
-            <Label htmlFor="edit-bio">Bio</Label>
-            <Textarea id="edit-bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={200} rows={3} />
+          <div className="form-group">
+            <label className="form-label" htmlFor="edit-bio">Bio</label>
+            <textarea
+              id="edit-bio"
+              className="form-input"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              maxLength={200}
+              rows={3}
+            />
           </div>
-          <Button type="submit" disabled={loading}>{loading ? 'Saving...' : 'Save Changes'}</Button>
+          <div className="modal-actions">
+            <button type="submit" className="btn-primary" disabled={loading}>
+              {loading ? 'Saving...' : 'Save Changes'}
+            </button>
+            <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
+          </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </div>
   );
 }

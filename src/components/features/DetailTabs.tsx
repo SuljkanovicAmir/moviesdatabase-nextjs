@@ -1,13 +1,15 @@
 'use client';
 
-import { useState, useCallback } from 'react';
 import Image from 'next/image';
+import { useState, useCallback } from 'react';
+
 import CastRow from '@/components/media/CastRow';
 import MediaGrid from '@/components/media/MediaGrid';
-import CommentsSection from './CommentsSection';
-import GalleryLightbox from './GalleryLightbox';
 import { IMG_MEDIUM } from '@/lib/tmdb/client';
 import type { TMDBCastMember, TMDBMovie, TMDBShow, TMDBLanguage } from '@/types/tmdb';
+
+import CommentsSection from './CommentsSection';
+import GalleryLightbox from './GalleryLightbox';
 
 type Tab = 'more' | 'about' | 'reviews';
 

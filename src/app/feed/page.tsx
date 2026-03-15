@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/context/UserContext';
+import { useEffect } from 'react';
+
 import FriendActivity from '@/components/features/FriendActivity';
 import Loading from '@/components/shared/Loading';
+import { useUser } from '@/context/UserContext';
 
 export default function FeedPage() {
   const { userID, userFollows, pending } = useUser();
@@ -18,8 +19,8 @@ export default function FeedPage() {
   if (!userID) return null;
 
   return (
-    <div className="feed-container">
-      <h1 className="feed-title">Friends Activity</h1>
+    <div className="feed-page">
+      <h1>Friends Activity</h1>
       <FriendActivity follows={userFollows} />
     </div>
   );

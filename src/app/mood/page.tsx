@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import MediaCard from '@/components/media/MediaCard';
+import { useState, useEffect, Suspense } from 'react';
+
 import type { MoodApiResponse, MoodResult } from '@/app/api/mood/route';
+import MediaCard from '@/components/media/MediaCard';
 
 function MoodResults() {
   const searchParams = useSearchParams();

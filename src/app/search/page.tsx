@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { searchMulti, getTrending, IMG_SMALL } from '@/lib/tmdb/client';
+import { useState, useEffect } from 'react';
+
 import { useDebounce } from '@/hooks/useDebounce';
+import { searchMulti, getTrending, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBSearchResult } from '@/types/tmdb';
 
 export default function Search() {

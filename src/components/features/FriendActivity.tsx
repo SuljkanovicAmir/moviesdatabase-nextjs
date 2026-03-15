@@ -2,10 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+
+import Loading from '@/components/shared/Loading';
 import { useFriendFeed } from '@/hooks/useFriendFeed';
 import { IMG_SMALL } from '@/lib/tmdb/client';
 import { formatTimestamp } from '@/lib/utils';
-import Loading from '@/components/shared/Loading';
 
 interface Props {
   follows: string[];

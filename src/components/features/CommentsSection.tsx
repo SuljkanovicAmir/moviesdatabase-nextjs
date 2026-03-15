@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
+import { useEffect, useState } from 'react';
+
 import { db } from '@/lib/firebase/db';
 import type { Review } from '@/types/user';
 

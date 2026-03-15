@@ -1,4 +1,5 @@
 import type { Timestamp } from 'firebase/firestore';
+
 import type { WatchedItem, WatchlistItem } from '@/types/user';
 
 export const normalizeWatched = (data: Record<string, unknown>): WatchedItem => ({

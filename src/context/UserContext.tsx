@@ -1,6 +1,5 @@
 'use client';
 
-import React, { createContext, useContext, useEffect } from 'react';
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -9,10 +8,12 @@ import {
 } from 'firebase/auth';
 import { collection, onSnapshot, doc, query, where } from 'firebase/firestore';
 import { ref, getDownloadURL } from 'firebase/storage';
+import React, { createContext, useContext, useEffect } from 'react';
+
 import { auth } from '@/lib/firebase/auth';
 import { db } from '@/lib/firebase/db';
-import { storage } from '@/lib/firebase/storage';
 import { normalizeWatched, normalizeWatchlist } from '@/lib/firebase/normalizers';
+import { storage } from '@/lib/firebase/storage';
 import { enrichPosters } from '@/lib/tmdb/poster-utils';
 import { useUserStore } from '@/store/userStore';
 import type { UserProfile, WatchedItem, WatchlistItem } from '@/types/user';
@@ -96,8 +97,8 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     return () => unsubAuth();
   }, [setCurrentUser, setUserID, setPending, setProfile, setWatched, setToWatch, reset]);
 
-  const signIn    = (email: string, password: string) => signInWithEmailAndPassword(auth, email, password).then(() => undefined);
-  const signUp    = (email: string, password: string) => createUserWithEmailAndPassword(auth, email, password).then(() => undefined);
+  const signIn    = (email: string, password: string) => signInWithEmailAndPassword(auth, email, password).then(() => {});
+  const signUp    = (email: string, password: string) => createUserWithEmailAndPassword(auth, email, password).then(() => {});
   const signout   = () => signOut(auth);
 
   return (

@@ -1,5 +1,6 @@
-import { tmdb } from './base';
 import type { TMDBMovie, TMDBShow, TMDBSearchResult } from '@/types/tmdb';
+
+import { tmdb } from './base';
 
 export interface DiscoverParams {
   genreIds?: number[];

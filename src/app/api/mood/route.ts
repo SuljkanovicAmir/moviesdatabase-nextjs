@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import type { MoodResult, MoodApiResponse } from "@/types/mood";
+import { type NextRequest, NextResponse } from 'next/server';
+
+import type { MoodResult, MoodApiResponse } from '@/types/mood';
 
 export type { MoodResult, MoodApiResponse };
 
@@ -7,7 +8,7 @@ const SYSTEM_PROMPT = `You are a movie expert. Suggest 15 titles for a mood. Ret
 
 export async function POST(req: NextRequest) {
   try {
-    const { prompt } = await req.json() as { prompt?: string };
+    const { prompt } = (await req.json()) as { prompt?: string };
 
     const geminiKey = process.env.GEMINI_API_KEY;
     const tmdbKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
@@ -19,13 +20,13 @@ export async function POST(req: NextRequest) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent?key=${geminiKey}`;
 
     const geminiRes = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
-          responseMimeType: "application/json",
+          responseMimeType: 'application/json',
           temperature: 0.7,
         },
       }),
@@ -33,11 +34,11 @@ export async function POST(req: NextRequest) {
 
     if (!geminiRes.ok) {
       const errorData = await geminiRes.text();
-      console.error("Gemini API Error:", geminiRes.status, errorData);
+      console.error('Gemini API Error:', geminiRes.status, errorData);
       return NextResponse.json({ mediaType: 'movie', results: [] } satisfies MoodApiResponse);
     }
 
-    const data = await geminiRes.json() as {
+    const data = (await geminiRes.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
     };
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
         const res = await fetch(
           `https://api.themoviedb.org/3/search/${geminiOutput.mediaType}?query=${encodeURIComponent(title)}&language=en-US&api_key=${tmdbKey}`,
         );
-        const searchData = await res.json() as { results?: MoodResult[] };
+        const searchData = (await res.json()) as { results?: MoodResult[] };
         return searchData.results?.[0] ?? null;
       }),
     );
@@ -63,7 +64,7 @@ export async function POST(req: NextRequest) {
       results: searches.filter((r): r is MoodResult => r !== null),
     } satisfies MoodApiResponse);
   } catch (err) {
-    console.error("Mood API error:", err);
+    console.error('Mood API error:', err);
     return NextResponse.json({ mediaType: 'movie', results: [] } satisfies MoodApiResponse);
   }
 }

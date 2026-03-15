@@ -1,14 +1,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { getShow, getShowCast, getSimilarShows, getWatchProviders, getVideos, getShowExternalIds, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
-import type { TMDBWatchProviders } from '@/types/tmdb';
-import { getOmdbData } from '@/lib/omdb/client';
+
 import AddToListButton from '@/components/features/AddToListButton';
-import TrailerButton from '@/components/features/TrailerButton';
-import WatchProviders from '@/components/features/WatchProviders';
+import DetailTabs from '@/components/features/DetailTabs';
 import EpisodeTracker from '@/components/features/EpisodeTracker';
 import ScoresPanel from '@/components/features/ScoresPanel';
-import DetailTabs from '@/components/features/DetailTabs';
+import TrailerButton from '@/components/features/TrailerButton';
+import WatchProviders from '@/components/features/WatchProviders';
+import { getOmdbData } from '@/lib/omdb/client';
+import { getShow, getShowCast, getSimilarShows, getWatchProviders, getVideos, getShowExternalIds, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import type { TMDBWatchProviders } from '@/types/tmdb';
 
 export default async function TVDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

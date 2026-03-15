@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+
 import { useUser } from '@/context/UserContext';
 
 export default function BottomNav() {

@@ -1,5 +1,5 @@
-import Trending from "@/components/media/Trending";
 import MediaGrid from "@/components/media/MediaGrid";
+import Trending from "@/components/media/Trending";
 import {
   getTrending,
   getUpcomingMovies,

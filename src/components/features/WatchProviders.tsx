@@ -1,69 +1,65 @@
+'use client';
+
+import { useState } from 'react';
+
 import { IMG_SMALL } from '@/lib/tmdb/client';
-import type { TMDBWatchProviders } from '@/types/tmdb';
+import type { TMDBWatchProviders, TMDBProvider } from '@/types/tmdb';
 
 interface Props {
   providers: TMDBWatchProviders | null;
 }
 
-export default function WatchProviders({ providers }: Props) {
-  if (!providers || (!providers.flatrate?.length && !providers.rent?.length && !providers.buy?.length)) {
-    return null;
-  }
+const INITIAL_COUNT = 4;
 
-  const streaming = providers.flatrate ?? [];
-  const rent = providers.rent ?? [];
+function mergeAll(
+  stream: TMDBProvider[],
+  rent: TMDBProvider[],
+  buy: TMDBProvider[],
+): TMDBProvider[] {
+  const seen = new Set<number>();
+  return [...stream, ...rent, ...buy].filter(p => {
+    if (seen.has(p.provider_id)) return false;
+    seen.add(p.provider_id);
+    return true;
+  });
+}
+
+export default function WatchProviders({ providers }: Props) {
+  const [expanded, setExpanded] = useState(false);
+
+  if (!providers) return null;
+  const all = mergeAll(
+    providers.flatrate ?? [],
+    providers.rent ?? [],
+    providers.buy ?? [],
+  );
+  if (!all.length) return null;
+
+  const visible = expanded ? all : all.slice(0, INITIAL_COUNT);
+  const hasMore = all.length > INITIAL_COUNT;
 
   return (
-    <div className="watch-providers">
-      {streaming.length > 0 && (
-        <div className="wp-group">
-          <span className="wp-label">Stream</span>
-          <div className="wp-logos">
-            {streaming.slice(0, 6).map((p) => (
-              <a
-                key={p.provider_id}
-                href={providers.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={p.provider_name}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={IMG_SMALL + p.logo_path}
-                  alt={p.provider_name}
-                  className="wp-logo"
-                  width={40}
-                  height={40}
-                />
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
-      {rent.length > 0 && (
-        <div className="wp-group">
-          <span className="wp-label">Rent / Buy</span>
-          <div className="wp-logos">
-            {rent.slice(0, 4).map((p) => (
-              <a
-                key={p.provider_id}
-                href={providers.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={p.provider_name}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={IMG_SMALL + p.logo_path}
-                  alt={p.provider_name}
-                  className="wp-logo wp-logo--dim"
-                  width={40}
-                  height={40}
-                />
-              </a>
-            ))}
-          </div>
-        </div>
+    <div className="detail-subsection">
+      <p className="detail-subsection-label">Where to Watch</p>
+      <div className="wp-chips-wrap">
+        {visible.map((p) => (
+          <a
+            key={p.provider_id}
+            href={providers.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="wp-chip"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={IMG_SMALL + p.logo_path} alt={p.provider_name} width={30} height={30} />
+            <span className="wp-chip-name">{p.provider_name}</span>
+          </a>
+        ))}
+      </div>
+      {hasMore && (
+        <button className="wp-toggle" onClick={() => setExpanded(v => !v)}>
+          {expanded ? 'Show less' : `Show ${all.length - INITIAL_COUNT} more`}
+        </button>
       )}
     </div>
   );

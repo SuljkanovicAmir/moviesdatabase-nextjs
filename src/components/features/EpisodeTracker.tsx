@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
+import { useState, useEffect, useCallback } from 'react';
+
 import { useUser } from '@/context/UserContext';
-import { getSeasonDetails, IMG_SMALL } from '@/lib/tmdb/client';
 import {
   markEpisodeWatched,
   unmarkEpisodeWatched,
   getWatchedEpisodesForShow,
 } from '@/lib/firebase/userActions';
+import { getSeasonDetails, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBEpisode, TMDBSeasonMeta } from '@/types/tmdb';
 
 interface Props {
@@ -70,11 +71,7 @@ export default function EpisodeTracker({ showId, seasons }: Props) {
         episodeNumber: episodeNum,
       };
 
-      if (isWatched) {
-        await unmarkEpisodeWatched(episodeKey);
-      } else {
-        await markEpisodeWatched(episodeKey);
-      }
+      await (isWatched ? unmarkEpisodeWatched(episodeKey) : markEpisodeWatched(episodeKey));
     },
     [userID, showId, watched]
   );
@@ -101,10 +98,10 @@ export default function EpisodeTracker({ showId, seasons }: Props) {
 
       setWatched((prev) => {
         const next = new Set(prev);
-        eps.forEach((e) => {
+        for (const e of eps) {
           const k = key(seasonNum, e.episode_number);
           if (allWatched) { next.delete(k); } else { next.add(k); }
-        });
+        }
         return next;
       });
 

@@ -1,4 +1,5 @@
 import { getTVGenres, getTrendingShows, getPopularShows, getTopRatedShows, getOnAirShows, getAiringTodayShows } from '@/lib/tmdb/shows';
+
 import TVClient from './TVClient';
 
 export const revalidate = 1800;

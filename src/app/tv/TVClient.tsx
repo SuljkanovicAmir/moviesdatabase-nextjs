@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import MediaGrid from '@/components/media/MediaGrid';
+
 import MediaCard from '@/components/media/MediaCard';
+import MediaGrid from '@/components/media/MediaGrid';
 import { SkeletonGrid } from '@/components/shared/Skeletons';
 import { discoverShows } from '@/lib/tmdb/search';
 import type { TMDBShow, TMDBGenre } from '@/types/tmdb';
