@@ -4,10 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import MediaCard from '@/components/media/MediaCard';
 import { getMovieGenres, getTVGenres, discoverMovies, discoverShows } from '@/lib/tmdb/client';
 import type { DiscoverParams } from '@/lib/tmdb/client';
-import type { TMDBMovie, TMDBShow } from '@/types/tmdb';
-
-interface Genre { id: number; name: string; }
-type DiscoverResult = { results: (TMDBMovie | TMDBShow)[]; total_pages: number };
+import type { TMDBMovie, TMDBShow, TMDBGenre, DiscoverResult } from '@/types/tmdb';
 
 const SORT_OPTIONS = [
   { value: 'popularity.desc', label: 'Popularity' },
@@ -36,7 +33,7 @@ const RATINGS = [
 
 export default function DiscoverPage() {
   const [mediaType, setMediaType] = useState<'movie' | 'tv'>('movie');
-  const [genres, setGenres] = useState<Genre[]>([]);
+  const [genres, setGenres] = useState<TMDBGenre[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<number[]>([]);
   const [decade, setDecade] = useState<string>('');
   const [minRating, setMinRating] = useState(0);

@@ -3,14 +3,7 @@
 import { useEffect, useState } from 'react';
 import { collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase/db';
-
-interface Review {
-  id: string;
-  name: string;
-  rating: number;
-  review: string;
-  timeStamp: Date | null;
-}
+import type { Review } from '@/types/user';
 
 function timeAgo(date: Date | null): string {
   if (!date) return '';

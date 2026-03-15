@@ -12,17 +12,10 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { db } from './db';
+import type { MediaMeta, WatchedEpisodeKey } from '@/types/user';
 
 const TMDB_BASE = 'https://api.themoviedb.org/3';
 const TMDB_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY;
-
-interface MediaMeta {
-  genres: string[];
-  runtime: number | undefined;
-  director: string | undefined;
-  country: string | undefined;
-  year: number | undefined;
-}
 
 async function fetchMediaMeta(id: number, mediaType: 'movie' | 'tv'): Promise<MediaMeta> {
   try {
@@ -172,12 +165,7 @@ export const unfollowUser = async (uid: string, targetUid: string) => {
 
 // ── TV Episode Progress ──────────────────────────────────────────────────────
 
-export interface WatchedEpisodeKey {
-  userID: string;
-  showID: string;
-  seasonNumber: number;
-  episodeNumber: number;
-}
+export type { WatchedEpisodeKey };
 
 export const markEpisodeWatched = async (key: WatchedEpisodeKey) => {
   await addDoc(collection(db, 'tv_progress'), {

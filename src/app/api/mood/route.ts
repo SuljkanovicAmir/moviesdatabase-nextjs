@@ -1,19 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { MoodResult, MoodApiResponse } from "@/types/mood";
 
-export interface MoodResult {
-  id: number;
-  title?: string;
-  name?: string;
-  poster_path: string | null;
-  release_date?: string;
-  first_air_date?: string;
-  vote_average?: number;
-}
-
-export interface MoodApiResponse {
-  mediaType: 'movie' | 'tv';
-  results: MoodResult[];
-}
+export type { MoodResult, MoodApiResponse };
 
 const SYSTEM_PROMPT = `You are a movie expert. Suggest 15 titles for a mood. Return JSON: { "mediaType": "movie" or "tv", "titles": ["Title 1", ...] }`;
 

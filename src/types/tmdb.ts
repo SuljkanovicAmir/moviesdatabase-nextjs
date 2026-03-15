@@ -98,12 +98,21 @@ export interface TMDBEpisode {
   runtime: number | null;
 }
 
-export interface TMDBSeason {
-  id: number;
+/** Lightweight season descriptor (used in show listings and episode tracker). */
+export interface TMDBSeasonMeta {
   season_number: number;
   name: string;
   episode_count: number;
+}
+
+export interface TMDBSeason extends TMDBSeasonMeta {
+  id: number;
   air_date: string;
   poster_path: string | null;
   episodes: TMDBEpisode[];
+}
+
+export interface DiscoverResult {
+  results: (TMDBMovie | TMDBShow)[];
+  total_pages: number;
 }

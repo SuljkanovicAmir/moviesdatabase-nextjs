@@ -24,6 +24,29 @@ export interface WatchlistItem {
   addedAt: Timestamp;
 }
 
+export interface MediaMeta {
+  genres: string[];
+  runtime: number | undefined;
+  director: string | undefined;
+  country: string | undefined;
+  year: number | undefined;
+}
+
+export interface WatchedEpisodeKey {
+  userID: string;
+  showID: string;
+  seasonNumber: number;
+  episodeNumber: number;
+}
+
+export interface Review {
+  id: string;
+  name: string;
+  rating: number;
+  review: string;
+  timeStamp: Date | null;
+}
+
 export interface UserProfile {
   name: string;
   at: string;

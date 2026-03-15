@@ -9,17 +9,11 @@ import {
   unmarkEpisodeWatched,
   getWatchedEpisodesForShow,
 } from '@/lib/firebase/userActions';
-import type { TMDBEpisode } from '@/types/tmdb';
-
-interface SeasonMeta {
-  season_number: number;
-  name: string;
-  episode_count: number;
-}
+import type { TMDBEpisode, TMDBSeasonMeta } from '@/types/tmdb';
 
 interface Props {
   showId: string;
-  seasons: SeasonMeta[];
+  seasons: TMDBSeasonMeta[];
 }
 
 const key = (s: number, e: number) => `${s}-${e}`;
@@ -119,7 +113,7 @@ export default function EpisodeTracker({ showId, seasons }: Props) {
     [userID, showId, watched, episodes]
   );
 
-  const seasonWatchedCount = (s: SeasonMeta) => {
+  const seasonWatchedCount = (s: TMDBSeasonMeta) => {
     let count = 0;
     for (let i = 1; i <= s.episode_count; i++) {
       if (watched.has(key(s.season_number, i))) count++;
