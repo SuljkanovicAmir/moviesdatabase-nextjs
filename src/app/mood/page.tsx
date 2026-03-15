@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import MediaCard from '@/components/media/MediaCard';
@@ -10,7 +10,7 @@ import type { MoodParams } from '@/app/api/mood/route';
 
 type DiscoverResult = { results: TMDBMovie[] } | { results: TMDBShow[] };
 
-export default function MoodPage() {
+function MoodResults() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get('q') ?? '';
@@ -107,5 +107,23 @@ export default function MoodPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function MoodPage() {
+  return (
+    <Suspense fallback={
+      <main>
+        <div className="mood-page">
+          <div className="mood-skeleton-grid">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} className="skeleton mood-skeleton-card" />
+            ))}
+          </div>
+        </div>
+      </main>
+    }>
+      <MoodResults />
+    </Suspense>
   );
 }
