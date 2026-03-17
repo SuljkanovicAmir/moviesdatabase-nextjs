@@ -150,7 +150,7 @@ export default function Header() {
             <Link href="/tv">TV Shows</Link>
           </li>
           <li className="nav-link">
-            <Link href="/discover">Discover</Link>
+            <Link href="/discover">Explore</Link>
           </li>
           {userName && (
             <li className="nav-link">

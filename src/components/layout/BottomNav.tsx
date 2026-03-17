@@ -26,8 +26,8 @@ export default function BottomNav() {
         <span>TV</span>
       </Link>
       <Link href="/discover" className={`bottom-nav-item${active('/discover')}`}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-        <span>Discover</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+        <span>Explore</span>
       </Link>
       {pending ? (
         <span className="bottom-nav-item" style={{ opacity: 0.3, pointerEvents: 'none' }}>
