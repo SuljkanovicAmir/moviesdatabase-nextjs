@@ -3966,8 +3966,10 @@ header.mood-active .header-mood-wrap { flex: 1; }
   background: none;
 }
 
-.trivia-answer:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.3);
+@media (hover: hover) {
+  .trivia-answer:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
 }
 
 .trivia-answer:focus {
