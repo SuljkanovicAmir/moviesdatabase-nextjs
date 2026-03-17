@@ -24,6 +24,8 @@ export interface TMDBMovie {
   belongs_to_collection?: { id: number; name: string } | null;
   imdb_id?: string | null;
   spoken_languages?: TMDBLanguage[];
+  budget?: number;
+  revenue?: number;
 }
 
 export interface TMDBShow {

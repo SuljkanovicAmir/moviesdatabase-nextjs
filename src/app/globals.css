@@ -3815,3 +3815,9 @@ header.mood-active .header-mood-wrap { flex: 1; }
   color: rgba(255, 255, 255, 0.8);
   vertical-align: middle;
 }
+
+.score-roi {
+  color: #4ade80;
+  font-weight: 500;
+  margin-left: 4px;
+}

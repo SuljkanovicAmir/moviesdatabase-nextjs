@@ -94,7 +94,7 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
             {trailer && <TrailerButton videoKey={trailer.key} />}
           </div>
           <p className="overview">{movie.overview}</p>
-          <ScoresPanel data={omdb} />
+          <ScoresPanel data={omdb} budget={movie.budget} revenue={movie.revenue} />
           <WatchProviders providers={providers} />
         </div>
       </div>
