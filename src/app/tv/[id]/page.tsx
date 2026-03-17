@@ -80,6 +80,12 @@ export default async function TVDetail({ params }: { params: Promise<{ id: strin
             {show.genres[1] && (
               <span className="genre-tag">{show.genres[1].name}</span>
             )}
+            {omdb?.Rated && omdb.Rated !== 'N/A' && (
+              <>
+                <span className="dot">·</span>
+                <span className="content-rating-badge">{omdb.Rated}</span>
+              </>
+            )}
           </div>
           <div className="action-strip">
             <AddToListButton mediaId={id} title={show.name} mediaType="tv" />

@@ -2713,11 +2713,17 @@ header > nav > ul {
   .discover-sidebar {
     width: 100%;
     position: static;
+    display: flex;
+    gap: 18px;
+  }
+
+  .discover-sidebar:not(.open) {
     display: none;
   }
 
-  .discover-sidebar.open {
-    display: flex;
+  .discover-genre-chips {
+    max-height: 140px;
+    overflow-y: auto;
   }
 }
 
@@ -3795,4 +3801,17 @@ header.mood-active .header-mood-wrap { flex: 1; }
   .explore-hub .discover-page {
     padding-top: 0;
   }
+}
+
+/* Content rating badge (PG-13, R, TV-MA) */
+.content-rating-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.8);
+  vertical-align: middle;
 }
