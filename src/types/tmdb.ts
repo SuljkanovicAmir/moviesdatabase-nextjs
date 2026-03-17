@@ -50,6 +50,18 @@ export interface TMDBCastMember {
   profile_path: string | null;
 }
 
+export interface TMDBCrewCredit {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path: string | null;
+  media_type?: 'movie' | 'tv';
+  job: string;
+  department: string;
+  release_date?: string;
+  first_air_date?: string;
+}
+
 export interface TMDBPerson {
   id: number;
   name: string;

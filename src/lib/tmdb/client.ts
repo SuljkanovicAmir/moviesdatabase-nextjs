@@ -41,7 +41,7 @@ export {
   getTVGenres,
 } from './shows';
 
-export { getCastDetails, getCastMovies } from './people';
+export { getCastDetails, getCastMovies, getCastTVCredits } from './people';
 
 export { searchMulti, discoverMovies, discoverShows } from './search';
 export type { DiscoverParams } from './search';
