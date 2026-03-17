@@ -115,13 +115,17 @@ export default function TriviaGame() {
   // Load high score on mount
   useEffect(() => {
     if (!uid) return;
-    getDoc(doc(db, 'trivia_scores', uid))
-      .then((snap) => {
+    const loadScore = async () => {
+      try {
+        const snap = await getDoc(doc(db, 'trivia_scores', uid));
         if (snap.exists()) {
           setHighScore((snap.data() as TriviaScore).highScore);
         }
-      })
-      .catch(() => {});
+      } catch {
+        // ignore — score display is non-critical
+      }
+    };
+    loadScore();
   }, [uid]);
 
   const startGame = useCallback(async () => {
@@ -165,19 +169,23 @@ export default function TriviaGame() {
           }
           // Save to Firestore
           if (uid) {
-            const ref = doc(db, 'trivia_scores', uid);
-            getDoc(ref)
-              .then((snap) => {
+            const saveScore = async () => {
+              try {
+                const ref = doc(db, 'trivia_scores', uid);
+                const snap = await getDoc(ref);
                 const prev = snap.exists() ? (snap.data() as TriviaScore) : null;
-                setDoc(ref, {
+                await setDoc(ref, {
                   uid,
                   highScore: Math.max(finalScore, prev?.highScore ?? 0),
                   lastScore: finalScore,
                   gamesPlayed: (prev?.gamesPlayed ?? 0) + 1,
                   lastPlayedAt: serverTimestamp(),
-                }).catch(() => {});
-              })
-              .catch(() => {});
+                });
+              } catch {
+                // ignore — score save is non-critical
+              }
+            };
+            saveScore();
           }
           setGameState('results');
         }
