@@ -4021,3 +4021,86 @@ header.mood-active .header-mood-wrap { flex: 1; }
   font-size: 0.8rem;
   margin-top: 16px;
 }
+
+/* Trivia chip score */
+.trivia-chip-score {
+  display: block;
+  font-size: 0.65rem;
+  color: #4ade80;
+  margin-top: 2px;
+}
+
+/* Trivia leaderboard */
+.trivia-leaderboard {
+  margin-top: 32px;
+  text-align: left;
+}
+
+.trivia-leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trivia-lb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.85rem;
+}
+
+.trivia-lb-rank {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+  min-width: 28px;
+}
+
+.trivia-lb-name {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.trivia-lb-score {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.trivia-lb-diff {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.trivia-lb-easy {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+}
+
+.trivia-lb-medium {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+.trivia-lb-hard {
+  background: rgba(229, 25, 30, 0.15);
+  color: var(--accent);
+}
+
+/* Share button */
+.trivia-share-btn {
+  margin-top: 12px;
+  padding: 8px 32px;
+}
+
+/* Results difficulty label */
+.trivia-result-diff {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 0.85rem;
+  margin-bottom: 24px;
+}

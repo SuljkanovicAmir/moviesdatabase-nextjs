@@ -1,6 +1,17 @@
 'use client';
 
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+  collection,
+  query,
+  orderBy,
+  limit,
+  getDocs,
+  addDoc,
+} from 'firebase/firestore';
 import { useState, useCallback, useEffect } from 'react';
 
 import { db } from '@/lib/firebase/db';
@@ -23,12 +34,29 @@ interface ParsedQuestion {
   category: string;
 }
 
+interface DifficultyScore {
+  highScore: number;
+  gamesPlayed: number;
+}
+
 interface TriviaScore {
   uid: string;
-  highScore: number;
-  lastScore: number;
-  gamesPlayed: number;
+  userName: string;
+  scores: {
+    easy: DifficultyScore;
+    medium: DifficultyScore;
+    hard: DifficultyScore;
+  };
+  totalGamesPlayed: number;
   lastPlayedAt: unknown;
+}
+
+interface LeaderboardEntry {
+  uid: string;
+  userName: string;
+  score: number;
+  difficulty: Difficulty;
+  playedAt: unknown;
 }
 
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -96,10 +124,17 @@ async function fetchQuestions(difficulty: Difficulty): Promise<ParsedQuestion[]>
   return parseQuestions(shuffleArray(allQuestions));
 }
 
+const DEFAULT_SCORES: TriviaScore['scores'] = {
+  easy: { highScore: 0, gamesPlayed: 0 },
+  medium: { highScore: 0, gamesPlayed: 0 },
+  hard: { highScore: 0, gamesPlayed: 0 },
+};
+
 // --- Component ---
 
 export default function TriviaGame() {
   const uid = useUserStore((s) => s.userID);
+  const userName = useUserStore((s) => s.userName);
 
   const [gameState, setGameState] = useState<GameState>('start');
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
@@ -107,25 +142,48 @@ export default function TriviaGame() {
   const [currentQ, setCurrentQ] = useState(0);
   const [score, setScore] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [highScore, setHighScore] = useState<number | null>(null);
+  const [scores, setScores] = useState<TriviaScore['scores'] | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [copied, setCopied] = useState(false);
   const [isNewBest, setIsNewBest] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load high score on mount
+  // Load personal scores + leaderboard on mount
   useEffect(() => {
-    if (!uid) return;
-    const loadScore = async () => {
-      try {
-        const snap = await getDoc(doc(db, 'trivia_scores', uid));
-        if (snap.exists()) {
-          setHighScore((snap.data() as TriviaScore).highScore);
+    if (uid) {
+      const loadScores = async () => {
+        try {
+          const snap = await getDoc(doc(db, 'trivia_scores', uid));
+          if (snap.exists()) {
+            const data = snap.data() as TriviaScore;
+            setScores(data.scores);
+          }
+        } catch {
+          // ignore — score display is non-critical
         }
+      };
+      loadScores();
+    }
+
+    const loadLeaderboard = async () => {
+      try {
+        const q = query(
+          collection(db, 'trivia_leaderboard'),
+          orderBy('score', 'desc'),
+          orderBy('difficultyWeight', 'desc'),
+          limit(10),
+        );
+        const snap = await getDocs(q);
+        const entries: LeaderboardEntry[] = snap.docs.map(
+          (d) => d.data() as LeaderboardEntry,
+        );
+        setLeaderboard(entries);
       } catch {
-        // ignore — score display is non-critical
+        // ignore — leaderboard is non-critical
       }
     };
-    loadScore();
+    loadLeaderboard();
   }, [uid]);
 
   const startGame = useCallback(async () => {
@@ -162,11 +220,12 @@ export default function TriviaGame() {
         } else {
           // Game over — calculate final score
           const finalScore = isCorrect ? score + 1 : score;
-          const beaten = highScore === null || finalScore > highScore;
+          const prevBest = scores?.[difficulty]?.highScore ?? 0;
+          const beaten = finalScore > prevBest;
           if (beaten) {
-            setHighScore(finalScore);
             setIsNewBest(true);
           }
+
           // Save to Firestore
           if (uid) {
             const saveScore = async () => {
@@ -174,13 +233,39 @@ export default function TriviaGame() {
                 const ref = doc(db, 'trivia_scores', uid);
                 const snap = await getDoc(ref);
                 const prev = snap.exists() ? (snap.data() as TriviaScore) : null;
+                const prevDiff = prev?.scores?.[difficulty] ?? {
+                  highScore: 0,
+                  gamesPlayed: 0,
+                };
+                const newScores = {
+                  ...(prev?.scores ?? DEFAULT_SCORES),
+                  [difficulty]: {
+                    highScore: Math.max(finalScore, prevDiff.highScore),
+                    gamesPlayed: prevDiff.gamesPlayed + 1,
+                  },
+                };
                 await setDoc(ref, {
                   uid,
-                  highScore: Math.max(finalScore, prev?.highScore ?? 0),
-                  lastScore: finalScore,
-                  gamesPlayed: (prev?.gamesPlayed ?? 0) + 1,
+                  userName: userName || 'Anonymous',
+                  scores: newScores,
+                  totalGamesPlayed: (prev?.totalGamesPlayed ?? 0) + 1,
                   lastPlayedAt: serverTimestamp(),
                 });
+                setScores(newScores);
+
+                // Add to leaderboard if score >= 7
+                if (finalScore >= 7) {
+                  const difficultyWeight =
+                    difficulty === 'hard' ? 3 : difficulty === 'medium' ? 2 : 1;
+                  await addDoc(collection(db, 'trivia_leaderboard'), {
+                    uid,
+                    userName: userName || 'Anonymous',
+                    score: finalScore,
+                    difficulty,
+                    difficultyWeight,
+                    playedAt: serverTimestamp(),
+                  });
+                }
               } catch {
                 // ignore — score save is non-critical
               }
@@ -191,8 +276,19 @@ export default function TriviaGame() {
         }
       }, 1500);
     },
-    [gameState, questions, currentQ, score, highScore, uid],
+    [gameState, questions, currentQ, score, scores, difficulty, uid, userName],
   );
+
+  const shareResult = useCallback(async () => {
+    const text = `🎬 Cineboxd Trivia: ${score}/10 (${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)})\nCan you beat my score? Play at ${window.location.origin}/discover?tab=trivia`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore — clipboard may not be available
+    }
+  }, [score, difficulty]);
 
   // --- Start Screen ---
   if (gameState === 'start') {
@@ -212,16 +308,13 @@ export default function TriviaGame() {
                   onClick={() => setDifficulty(d)}
                 >
                   {d.charAt(0).toUpperCase() + d.slice(1)}
+                  {scores?.[d]?.highScore ? (
+                    <span className="trivia-chip-score">{scores[d].highScore}/10</span>
+                  ) : null}
                 </button>
               ))}
             </div>
           </div>
-
-          {highScore !== null && (
-            <p className="trivia-best">
-              Personal Best: <strong>{highScore}/10</strong>
-            </p>
-          )}
 
           <button
             className="btn-primary trivia-start-btn"
@@ -232,6 +325,24 @@ export default function TriviaGame() {
           </button>
 
           {error && <p className="trivia-error">{error}</p>}
+
+          {leaderboard.length > 0 && (
+            <div className="trivia-leaderboard">
+              <p className="trivia-label">Leaderboard</p>
+              <div className="trivia-leaderboard-list">
+                {leaderboard.map((entry, i) => (
+                  <div key={`${entry.uid}-${i}`} className="trivia-lb-row">
+                    <span className="trivia-lb-rank">#{i + 1}</span>
+                    <span className="trivia-lb-name">{entry.userName}</span>
+                    <span className="trivia-lb-score">{entry.score}/10</span>
+                    <span className={`trivia-lb-diff trivia-lb-${entry.difficulty}`}>
+                      {entry.difficulty.charAt(0).toUpperCase() + entry.difficulty.slice(1)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -249,6 +360,9 @@ export default function TriviaGame() {
             <span className="trivia-score-total">/10</span>
           </p>
           <p className="trivia-result-msg">{getResultMessage(finalScore)}</p>
+          <p className="trivia-result-diff">
+            {difficulty.charAt(0).toUpperCase() + difficulty.slice(1)} Difficulty
+          </p>
 
           <button
             className="btn-primary trivia-start-btn"
@@ -256,6 +370,10 @@ export default function TriviaGame() {
             disabled={loading}
           >
             {loading ? 'Loading...' : 'Play Again'}
+          </button>
+
+          <button className="btn-ghost trivia-share-btn" onClick={shareResult}>
+            {copied ? 'Copied!' : 'Share Result'}
           </button>
 
           {!uid && <p className="trivia-sign-in-hint">Sign in to save your scores</p>}
