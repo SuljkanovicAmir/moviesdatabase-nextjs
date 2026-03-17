@@ -8,15 +8,16 @@ import ScoresPanel from '@/components/features/ScoresPanel';
 import TrailerButton from '@/components/features/TrailerButton';
 import WatchProviders from '@/components/features/WatchProviders';
 import { getOmdbData } from '@/lib/omdb/client';
-import { getShow, getShowCast, getSimilarShows, getWatchProviders, getVideos, getShowExternalIds, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import { getShow, getShowCast, getSimilarShows, getShowRecommendations, getWatchProviders, getVideos, getShowExternalIds, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBWatchProviders } from '@/types/tmdb';
 
 export default async function TVDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [show, credits, similar, providersData, videos, externalIds, imagesData] = await Promise.all([
+  const [show, credits, similar, recs, providersData, videos, externalIds, imagesData] = await Promise.all([
     getShow(id),
     getShowCast(id),
     getSimilarShows(id).catch(() => ({ results: [] })),
+    getShowRecommendations(id).catch(() => ({ results: [] })),
     getWatchProviders('tv', id).catch(() => ({ results: {} })),
     getVideos('tv', id).catch(() => ({ results: [] })),
     getShowExternalIds(id).catch(() => ({ imdb_id: null })),
@@ -27,6 +28,14 @@ export default async function TVDetail({ params }: { params: Promise<{ id: strin
     (v) => v.site === 'YouTube' && v.type === 'Trailer' && v.official
   ) ?? videos.results.find((v) => v.site === 'YouTube' && v.type === 'Trailer');
   const providers = ((providersData.results as Record<string, TMDBWatchProviders>)?.US) ?? null;
+
+  // Merge recommendations (higher quality) + similar, deduplicated
+  const seenIds = new Set<number>();
+  const mergedSimilar = [...recs.results, ...similar.results].filter((item) => {
+    if (seenIds.has(item.id)) return false;
+    seenIds.add(item.id);
+    return true;
+  });
 
   return (
     <div className="detail-page">
@@ -104,7 +113,7 @@ export default async function TVDetail({ params }: { params: Promise<{ id: strin
 
       <DetailTabs
         cast={credits.cast}
-        similar={similar.results}
+        similar={mergedSimilar}
         backdrops={imagesData.backdrops}
         languages={show.spoken_languages ?? []}
         mediaId={id}

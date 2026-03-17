@@ -11,6 +11,9 @@ export const getShowCast = (id: string) =>
 export const getSimilarShows = (id: string) =>
   tmdb<{ results: TMDBShow[] }>(`/tv/${id}/similar`, { next: { revalidate: 3600 } });
 
+export const getShowRecommendations = (id: string) =>
+  tmdb<{ results: TMDBShow[] }>(`/tv/${id}/recommendations`, { next: { revalidate: 3600 } });
+
 export const getSeasonDetails = (showId: string, seasonNumber: number) =>
   tmdb<TMDBSeason>(`/tv/${showId}/season/${seasonNumber}`, { next: { revalidate: 3600 } });
 

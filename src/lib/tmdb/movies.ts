@@ -11,6 +11,9 @@ export const getMovieCast = (id: string) =>
 export const getSimilarMovies = (id: string) =>
   tmdb<{ results: TMDBMovie[] }>(`/movie/${id}/similar`, { next: { revalidate: 3600 } });
 
+export const getMovieRecommendations = (id: string) =>
+  tmdb<{ results: TMDBMovie[] }>(`/movie/${id}/recommendations`, { next: { revalidate: 3600 } });
+
 export const getCollection = (id: number) =>
   tmdb<TMDBCollection>(`/collection/${id}`, { next: { revalidate: 86400 } });
 

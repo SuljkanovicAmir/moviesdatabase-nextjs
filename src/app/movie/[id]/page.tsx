@@ -8,15 +8,16 @@ import ScoresPanel from '@/components/features/ScoresPanel';
 import TrailerButton from '@/components/features/TrailerButton';
 import WatchProviders from '@/components/features/WatchProviders';
 import { getOmdbData } from '@/lib/omdb/client';
-import { getMovie, getMovieCast, getSimilarMovies, getWatchProviders, getCollection, getVideos, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
+import { getMovie, getMovieCast, getSimilarMovies, getMovieRecommendations, getWatchProviders, getCollection, getVideos, getImages, IMG, IMG_SMALL } from '@/lib/tmdb/client';
 import type { TMDBWatchProviders } from '@/types/tmdb';
 
 export default async function MovieDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [movie, credits, similar, providersData, videos, imagesData] = await Promise.all([
+  const [movie, credits, similar, recs, providersData, videos, imagesData] = await Promise.all([
     getMovie(id),
     getMovieCast(id),
     getSimilarMovies(id).catch(() => ({ results: [] })),
+    getMovieRecommendations(id).catch(() => ({ results: [] })),
     getWatchProviders('movie', id).catch(() => ({ results: {} })),
     getVideos('movie', id).catch(() => ({ results: [] })),
     getImages('movie', id).catch(() => ({ backdrops: [] })),
@@ -29,6 +30,14 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
   const collection = movie.belongs_to_collection?.id
     ? await getCollection(movie.belongs_to_collection.id).catch(() => null)
     : null;
+
+  // Merge recommendations (higher quality) + similar, deduplicated
+  const seenIds = new Set<number>();
+  const mergedSimilar = [...recs.results, ...similar.results].filter((item) => {
+    if (seenIds.has(item.id)) return false;
+    seenIds.add(item.id);
+    return true;
+  });
 
   return (
     <div className="detail-page">
@@ -105,7 +114,7 @@ export default async function MovieDetail({ params }: { params: Promise<{ id: st
 
       <DetailTabs
         cast={credits.cast}
-        similar={similar.results}
+        similar={mergedSimilar}
         backdrops={imagesData.backdrops}
         languages={movie.spoken_languages ?? []}
         mediaId={id}
