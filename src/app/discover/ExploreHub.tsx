@@ -7,14 +7,15 @@ import { useState, useMemo } from 'react';
 import type { NewsArticle, NewsFilter } from '@/types/news';
 
 import DiscoverClient from './DiscoverClient';
+import TriviaGame from './TriviaGame';
 
-const TABS: readonly { id: string; label: string; disabled?: boolean }[] = [
+const TABS: readonly { id: string; label: string }[] = [
   { id: 'news', label: 'News' },
   { id: 'discover', label: 'Discover' },
-  { id: 'upcoming', label: 'Upcoming', disabled: true },
+  { id: 'trivia', label: 'Trivia' },
 ];
 
-type TabId = 'news' | 'discover' | 'upcoming';
+type TabId = 'news' | 'discover' | 'trivia';
 
 const NEWS_FILTERS: { id: NewsFilter; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -63,7 +64,7 @@ export default function ExploreHub({ articles }: ExploreHubProps) {
 
   const initialTab = (searchParams.get('tab') as TabId) || 'news';
   const [activeTab, setActiveTab] = useState<TabId>(
-    TABS.some((t) => t.id === initialTab && !t.disabled) ? initialTab : 'news',
+    TABS.some((t) => t.id === initialTab) ? initialTab : 'news',
   );
   const [newsFilter, setNewsFilter] = useState<NewsFilter>('all');
 
@@ -85,10 +86,8 @@ export default function ExploreHub({ articles }: ExploreHubProps) {
         {TABS.map((tab) => (
           <button
             key={tab.id}
-            className={`explore-tab${activeTab === tab.id ? ' active' : ''}${tab.disabled ? ' disabled' : ''}`}
-            onClick={() => !tab.disabled && handleTabChange(tab.id as TabId)}
-            disabled={tab.disabled}
-            title={tab.disabled ? 'Coming soon' : undefined}
+            className={`explore-tab${activeTab === tab.id ? ' active' : ''}`}
+            onClick={() => handleTabChange(tab.id as TabId)}
           >
             {tab.label}
           </button>
@@ -150,6 +149,8 @@ export default function ExploreHub({ articles }: ExploreHubProps) {
       )}
 
       {activeTab === 'discover' && <DiscoverClient />}
+
+      {activeTab === 'trivia' && <TriviaGame />}
     </div>
   );
 }
