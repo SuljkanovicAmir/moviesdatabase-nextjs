@@ -3822,14 +3822,6 @@ header.mood-active .header-mood-wrap { flex: 1; }
   margin-left: 4px;
 }
 
-/* Person page role subtitle */
-.cast-role-subtitle {
-  color: var(--accent);
-  font-size: 0.85rem;
-  font-weight: 500;
-  margin-top: 2px;
-}
-
 /* Person page crew label under card */
 .cast-filmography-role {
   color: rgba(255, 255, 255, 0.5);
