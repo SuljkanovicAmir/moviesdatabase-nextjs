@@ -4,8 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import FriendActivity from '@/components/features/FriendActivity';
-import Loading from '@/components/shared/Loading';
-import { useUser } from '@/context/UserContext';
+import { FeedSkeleton } from '@/components/shared/Skeletons';
+import { useUser } from '@/store/userStore';
 
 export default function FeedPage() {
   const { userID, userFollows, pending } = useUser();
@@ -15,7 +15,7 @@ export default function FeedPage() {
     if (!pending && !userID) router.push('/signin');
   }, [pending, userID, router]);
 
-  if (pending) return <Loading />;
+  if (pending) return <FeedSkeleton />;
   if (!userID) return null;
 
   return (

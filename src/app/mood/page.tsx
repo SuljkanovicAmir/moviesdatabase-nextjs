@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense } from 'react';
 
 import type { MoodApiResponse, MoodResult } from '@/app/api/mood/route';
 import MediaCard from '@/components/media/MediaCard';
+import { auth } from '@/lib/firebase/auth';
 
 function MoodResults() {
   const searchParams = useSearchParams();
@@ -21,11 +22,17 @@ function MoodResults() {
 
     void Promise.resolve()
       .then(() => { setLoading(true); setError(false); })
-      .then(() => fetch('/api/mood', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: query }),
-      }))
+      .then(async () => {
+        const token = await auth.currentUser?.getIdToken();
+        return fetch('/api/mood', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ prompt: query }),
+        });
+      })
       .then((r) => r.json() as Promise<MoodApiResponse>)
       .then((data) => {
         setMediaType(data.mediaType);
@@ -52,9 +59,9 @@ function MoodResults() {
         </div>
 
         {loading && (
-          <div className="mood-skeleton-grid">
+          <div className="media-filtered-grid">
             {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="skeleton mood-skeleton-card" />
+              <div key={i} className="skeleton skeleton-card-grid" />
             ))}
           </div>
         )}
