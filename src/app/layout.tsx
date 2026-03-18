@@ -4,6 +4,7 @@ import { ToastContainer, Flip } from "react-toastify";
 
 import "./globals.css";
 
+import MovieNightFab from "@/components/features/MovieNightFab";
 import BottomNav from "@/components/layout/BottomNav";
 import Header from "@/components/layout/Header";
 import { UserProvider } from "@/context/UserContext";
@@ -43,6 +44,7 @@ export default function RootLayout({
           <Header />
           <ToastContainer transition={Flip} />
           <main>{children}</main>
+          <MovieNightFab />
           <BottomNav />
         </UserProvider>
       </body>

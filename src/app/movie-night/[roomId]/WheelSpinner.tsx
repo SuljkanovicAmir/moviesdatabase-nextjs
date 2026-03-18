@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 
 interface MovieEntry {
   docId: string;
@@ -18,83 +18,97 @@ interface WheelSpinnerProps {
   onResult: (winner: MovieEntry) => void;
 }
 
+const COLORS = [
+  'rgba(229, 25, 30, 0.5)',
+  'rgba(255, 255, 255, 0.08)',
+  'rgba(229, 25, 30, 0.3)',
+  'rgba(255, 255, 255, 0.04)',
+  'rgba(229, 25, 30, 0.15)',
+  'rgba(255, 255, 255, 0.12)',
+];
+
 export default function WheelSpinner({ movies, onResult }: WheelSpinnerProps) {
   const [spinning, setSpinning] = useState(false);
-  const [rotation, setRotation] = useState(0);
   const [winner, setWinner] = useState<MovieEntry | null>(null);
+  const [highlightIndex, setHighlightIndex] = useState(-1);
+  const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
 
   const spin = useCallback(() => {
     if (spinning) return;
     setSpinning(true);
     setWinner(null);
 
-    // Pick random winner
     const winnerIndex = Math.floor(Math.random() * movies.length);
-    const segmentAngle = 360 / movies.length;
-    // Spin 5-8 full rotations + land on winner segment
-    const fullSpins = (5 + Math.floor(Math.random() * 3)) * 360;
-    const targetAngle = fullSpins + (360 - winnerIndex * segmentAngle - segmentAngle / 2);
+    let speed = 60;
+    let current = 0;
+    let totalSteps = 0;
+    const targetSteps = movies.length * (3 + Math.floor(Math.random() * 3)) + winnerIndex;
 
-    setRotation(targetAngle);
+    const step = () => {
+      setHighlightIndex(current % movies.length);
+      totalSteps++;
 
-    setTimeout(() => {
-      setSpinning(false);
-      setWinner(movies[winnerIndex]);
-    }, 4000);
+      if (totalSteps >= targetSteps) {
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        setSpinning(false);
+        setWinner(movies[winnerIndex]);
+        return;
+      }
+
+      // Slow down as we approach the end
+      if (totalSteps > targetSteps - movies.length * 2) {
+        speed = Math.min(speed + 15, 400);
+        if (intervalRef.current) clearInterval(intervalRef.current);
+        intervalRef.current = setInterval(step, speed);
+      }
+
+      current++;
+    };
+
+    intervalRef.current = setInterval(step, speed);
   }, [spinning, movies]);
 
-  // Auto-spin on mount
   useEffect(() => {
     const timer = setTimeout(spin, 500);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const segmentAngle = 360 / movies.length;
 
   return (
     <div className="mn-wheel-overlay">
       <h2 className="mn-wheel-title">
-        {winner ? `${winner.title} wins!` : 'Breaking the tie...'}
+        {winner ? 'We have a winner!' : 'Breaking the tie...'}
       </h2>
 
-      <div className="mn-wheel-container">
-        <div className="mn-wheel-pointer">&#x25BC;</div>
-        <div
-          className="mn-wheel"
-          style={{
-            transform: `rotate(${rotation}deg)`,
-            transition: spinning ? 'transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99)' : 'none',
-          }}
-        >
-          {movies.map((movie, i) => (
-            <div
-              key={movie.docId}
-              className={`mn-wheel-segment${winner?.docId === movie.docId ? ' winner' : ''}`}
-              style={{
-                transform: `rotate(${i * segmentAngle}deg) skewY(-${90 - segmentAngle}deg)`,
-              }}
-            >
-              <span
-                className="mn-wheel-label"
-                style={{
-                  transform: `skewY(${90 - segmentAngle}deg) rotate(${segmentAngle / 2}deg)`,
-                }}
-              >
-                {movie.title.length > 15 ? movie.title.slice(0, 15) + '...' : movie.title}
-              </span>
-            </div>
-          ))}
-        </div>
+      <div className="mn-slot-list">
+        {movies.map((movie, i) => (
+          <div
+            key={movie.docId}
+            className={`mn-slot-item${
+              highlightIndex === i ? ' highlight' : ''
+            }${winner?.docId === movie.docId ? ' winner' : ''}`}
+            style={{ background: winner?.docId === movie.docId ? 'rgba(74, 222, 128, 0.15)' : COLORS[i % COLORS.length] }}
+          >
+            <span className="mn-slot-title">{movie.title}</span>
+            {winner?.docId === movie.docId && (
+              <span className="mn-slot-winner-badge">Winner!</span>
+            )}
+          </div>
+        ))}
       </div>
 
       {winner && (
-        <button
-          className="btn-primary mn-action-btn"
-          onClick={() => onResult(winner)}
-        >
-          Let&apos;s Watch It!
-        </button>
+        <div className="mn-wheel-actions">
+          <button
+            className="btn-primary mn-action-btn"
+            onClick={() => onResult(winner)}
+          >
+            Let&apos;s Watch It!
+          </button>
+        </div>
       )}
     </div>
   );

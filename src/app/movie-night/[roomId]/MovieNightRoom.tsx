@@ -347,11 +347,30 @@ export default function MovieNightRoom({ roomId }: { roomId: string }) {
             )}
             <h2 className="mn-result-title">{room.winner.title}</h2>
           </div>
-          {isHost && (
-            <button className="btn-primary mn-action-btn" onClick={handleNewRound}>
-              New Round
+          <div className="mn-result-actions">
+            <a href={`/movie/${room.winner.id}`} className="btn-primary mn-action-btn">
+              View Movie
+            </a>
+            <button
+              className="btn-ghost mn-action-btn"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    `We're watching ${room.winner!.title} tonight! 🎬🍿`,
+                  );
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                } catch {}
+              }}
+            >
+              {copied ? 'Copied!' : 'Share Pick'}
             </button>
-          )}
+            {isHost && (
+              <button className="btn-ghost mn-action-btn" onClick={handleNewRound}>
+                New Round
+              </button>
+            )}
+          </div>
         </div>
       )}
 
