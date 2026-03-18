@@ -121,7 +121,9 @@ export default function MovieNightRoom({ roomId }: { roomId: string }) {
   // Join room
   const handleJoin = useCallback(async () => {
     if (!joinName.trim()) return;
-    const id = crypto.randomUUID();
+    const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : Math.random().toString(36).slice(2) + Date.now().toString(36);
     sessionStorage.setItem('movieNightMemberId', id);
     sessionStorage.setItem('movieNightMemberName', joinName.trim());
     await setDoc(doc(db, 'movie_nights', roomId, 'members', id), {

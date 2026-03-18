@@ -9,7 +9,11 @@ import { db } from '@/lib/firebase/db';
 import { useUserStore } from '@/store/userStore';
 
 function generateMemberId(): string {
-  return crypto.randomUUID();
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  // Fallback for insecure contexts (HTTP on non-localhost)
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
 export default function CreateMovieNight() {
