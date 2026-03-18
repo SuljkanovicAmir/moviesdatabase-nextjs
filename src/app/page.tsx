@@ -35,7 +35,6 @@ export default async function Home() {
     <>
       <Trending items={trending.results} />
       <div className="main-div">
-        <WeatherMood />
         {upcoming.results.length > 0 && (
           <MediaGrid
             title="Upcoming Movies"
@@ -43,6 +42,7 @@ export default async function Home() {
             mediaType="movie"
           />
         )}
+        <WeatherMood />
         {popular.results.length > 0 && (
           <MediaGrid
             title="Popular Movies"

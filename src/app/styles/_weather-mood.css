@@ -1,0 +1,204 @@
+/* ===== Weather Mood Spotlight ===== */
+.weather-spotlight {
+  margin-bottom: 24px;
+}
+
+.weather-spotlight-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-style: italic;
+}
+
+.weather-mood-dismiss {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+@media (hover: hover) {
+  .weather-mood-dismiss:hover {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Swipeable card container — mobile: edge-to-edge, no radius */
+.weather-spotlight-carousel {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.weather-spotlight-track {
+  display: flex;
+  transition: transform 0.35s ease-out;
+  will-change: transform;
+}
+
+.weather-spotlight-track.dragging {
+  transition: none;
+}
+
+.weather-spotlight-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* Card with backdrop — no border-radius on mobile */
+.weather-spotlight-card {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 0;
+}
+
+.weather-spotlight-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.weather-spotlight-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.3) 50%,
+    transparent 100%
+  );
+}
+
+.weather-spotlight-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px;
+  z-index: 1;
+}
+
+.weather-spotlight-title {
+  font-family: var(--font-dm-serif);
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.weather-spotlight-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  flex-wrap: wrap;
+}
+
+.weather-spotlight-meta .vote-badge {
+  font-size: 0.75rem;
+}
+
+/* Navigation dots */
+.weather-spotlight-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.weather-spotlight-arrow {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+@media (hover: hover) {
+  .weather-spotlight-arrow:hover {
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+.weather-spotlight-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.weather-spotlight-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s;
+}
+
+.weather-spotlight-dot.active {
+  background: var(--accent);
+}
+
+/* Mobile: edge-to-edge, hide arrows (swipe instead) */
+@media (max-width: 767px) {
+  .weather-spotlight {
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+
+  .weather-spotlight-badge {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .weather-spotlight-info {
+    padding: 20px 24px;
+  }
+
+  .weather-spotlight-arrow {
+    display: none;
+  }
+
+  .weather-spotlight-nav {
+    gap: 0;
+  }
+}
+
+/* Desktop: centered, constrained, rounded */
+@media (min-width: 768px) {
+  .weather-spotlight-carousel {
+    border-radius: 12px;
+  }
+
+  .weather-spotlight-card {
+    border-radius: 12px;
+    max-height: 280px;
+    aspect-ratio: 21 / 9;
+  }
+
+  .weather-spotlight-title {
+    font-size: 1.6rem;
+  }
+
+  .weather-spotlight-info {
+    padding: 24px;
+  }
+
+  .weather-spotlight {
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

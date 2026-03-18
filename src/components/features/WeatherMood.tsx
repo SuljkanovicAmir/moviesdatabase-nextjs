@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
+import { IMG } from '@/lib/tmdb/base';
 import type { TMDBMovie } from '@/types/tmdb';
-
-import MediaCard from '../media/MediaCard';
 
 interface WeatherMoodData {
   city: string;
@@ -34,8 +35,14 @@ function getWeatherEmoji(weather: string, icon: string): string {
 
 export default function WeatherMood() {
   const [data, setData] = useState<WeatherMoodData | null>(null);
-  const [dismissed, setDismissed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Touch swipe state
+  const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startXRef = useRef(0);
+  const trackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchWeatherMood = async (lat: number, lon: number) => {
@@ -47,7 +54,7 @@ export default function WeatherMood() {
           setData(json);
         }
       } catch {
-        // Silently fail — card just won't show
+        // Silently fail
       } finally {
         setLoading(false);
       }
@@ -55,10 +62,10 @@ export default function WeatherMood() {
 
     const fallbackToIp = async () => {
       try {
-        const res = await fetch('http://ip-api.com/json/?fields=lat,lon,city');
-        const json = (await res.json()) as { lat: number; lon: number; city: string };
-        if (json.lat && json.lon) {
-          await fetchWeatherMood(json.lat, json.lon);
+        const res = await fetch('https://ipapi.co/json/');
+        const json = (await res.json()) as { latitude: number; longitude: number; city: string };
+        if (json.latitude && json.longitude) {
+          await fetchWeatherMood(json.latitude, json.longitude);
         } else {
           setLoading(false);
         }
@@ -72,51 +79,138 @@ export default function WeatherMood() {
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        fetchWeatherMood(pos.coords.latitude, pos.coords.longitude);
-      },
-      () => {
-        fallbackToIp();
-      },
-      { timeout: 5000 },
-    );
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          fetchWeatherMood(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {
+          fallbackToIp();
+        },
+        { timeout: 5000 },
+      );
+    } catch {
+      fallbackToIp();
+    }
   }, []);
 
-  if (dismissed || loading || !data) return null;
+  const goNext = useCallback(() => {
+    if (!data) return;
+    setCurrentIndex((i) => (i + 1) % data.results.length);
+  }, [data]);
+
+  const goPrev = useCallback(() => {
+    if (!data) return;
+    setCurrentIndex((i) => (i - 1 + data.results.length) % data.results.length);
+  }, [data]);
+
+  // Touch handlers
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    startXRef.current = e.touches[0].clientX;
+    setIsDragging(true);
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (!isDragging) return;
+    const diff = e.touches[0].clientX - startXRef.current;
+    setDragOffset(diff);
+  }, [isDragging]);
+
+  const handleTouchEnd = useCallback(() => {
+    setIsDragging(false);
+    const threshold = 50;
+    if (dragOffset < -threshold) {
+      goNext();
+    } else if (dragOffset > threshold) {
+      goPrev();
+    }
+    setDragOffset(0);
+  }, [dragOffset, goNext, goPrev]);
+
+  if (loading || !data) return null;
 
   const emoji = getWeatherEmoji(data.weather, data.icon);
+  const translateX = -(currentIndex * 100) + (isDragging ? (dragOffset / (trackRef.current?.offsetWidth ?? 1)) * 100 : 0);
 
   return (
-    <div className="weather-mood">
-      <div className="weather-mood-header">
-        <div className="weather-mood-info">
-          <span className="weather-mood-emoji">{emoji}</span>
-          <span className="weather-mood-city">{data.city}</span>
-          <span className="weather-mood-temp">{data.temp}&deg;C</span>
-        </div>
-        <button
-          className="weather-mood-dismiss"
-          onClick={() => setDismissed(true)}
-          aria-label="Dismiss weather suggestions"
+    <div className="weather-spotlight">
+      <div className="weather-spotlight-badge">
+        <span>{emoji} {data.moodText}</span>
+      </div>
+
+      <div
+        className="weather-spotlight-carousel"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div
+          ref={trackRef}
+          className={`weather-spotlight-track${isDragging ? ' dragging' : ''}`}
+          style={{ transform: `translateX(${translateX}%)` }}
         >
-          &#x2715;
-        </button>
-      </div>
-      <p className="weather-mood-text">{data.moodText}</p>
-      <div className="movie-list-wrapper">
-        <div className="movie-list">
-          {data.results.map((movie) => (
-            <MediaCard
-              key={movie.id}
-              id={movie.id}
-              title={movie.title}
-              posterPath={movie.poster_path}
-              mediaType="movie"
-            />
-          ))}
+          {data.results.map((movie) => {
+            const year = movie.release_date?.slice(0, 4);
+            const genres = movie.genres?.map((g) => g.name).join(', ');
+            const runtime = movie.runtime ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m` : null;
+
+            return (
+              <div key={movie.id} className="weather-spotlight-slide">
+                <Link href={`/movie/${movie.id}`} className="weather-spotlight-card">
+                  <div className="weather-spotlight-backdrop">
+                    {movie.backdrop_path && (
+                      <Image
+                        src={IMG + movie.backdrop_path}
+                        alt={movie.title}
+                        width={1280}
+                        height={720}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    )}
+                    <div className="weather-spotlight-gradient" />
+                  </div>
+                  <div className="weather-spotlight-info">
+                    <h3 className="weather-spotlight-title">{movie.title}</h3>
+                    <div className="weather-spotlight-meta">
+                      {movie.vote_average > 0 && (
+                        <span className="vote-badge">{movie.vote_average.toFixed(1)}</span>
+                      )}
+                      {year && <span>{year}</span>}
+                      {runtime && <span>{runtime}</span>}
+                      {genres && <span>{genres}</span>}
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            );
+          })}
         </div>
       </div>
+
+      {data.results.length > 1 && (
+        <div className="weather-spotlight-nav">
+          <button className="weather-spotlight-arrow" onClick={goPrev} aria-label="Previous">
+            <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+              <path d="M8.5 1.5L1.5 9l7 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+          <div className="weather-spotlight-dots">
+            {data.results.map((_, i) => (
+              <button
+                key={i}
+                className={`weather-spotlight-dot${i === currentIndex ? ' active' : ''}`}
+                onClick={() => setCurrentIndex(i)}
+                aria-label={`Movie ${i + 1}`}
+              />
+            ))}
+          </div>
+          <button className="weather-spotlight-arrow" onClick={goNext} aria-label="Next">
+            <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+              <path d="M1.5 1.5L8.5 9l-7 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
