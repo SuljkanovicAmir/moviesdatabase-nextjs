@@ -1,3 +1,4 @@
+import WeatherMood from '@/components/features/WeatherMood';
 import MediaGrid from "@/components/media/MediaGrid";
 import Trending from "@/components/media/Trending";
 import {
@@ -34,6 +35,7 @@ export default async function Home() {
     <>
       <Trending items={trending.results} />
       <div className="main-div">
+        <WeatherMood />
         {upcoming.results.length > 0 && (
           <MediaGrid
             title="Upcoming Movies"
